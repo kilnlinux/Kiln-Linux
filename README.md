@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/fastfetch-v2.png" alt="fastfetch on a fresh Kiln Linux install: Kiln logo, 279 packages, 290 MiB of memory in use" width="640">
+  <img src="docs/images/xfce-desktop.png" alt="A fresh Kiln Linux install: the XFCE desktop with the Kiln wallpaper and panel, and the Control Center showing 503 MiB of memory in use" width="640">
 </p>
 
 Kiln Linux is Arch underneath. You keep pacman, the official repositories and
@@ -22,9 +22,10 @@ that asks a few questions and sets up systemd-boot, GRUB or Limine, a choice
 of seven desktops with XFCE, Firefox, LibreOffice and VLC as the
 default, and the `kiln` tool.
 
-The screenshot shows a fresh install with the minimal twmx desktop: 279
-packages, 290 MiB of memory in use at the login console, and no Kiln service
-running in the background.
+The screenshot shows a fresh install with the default XFCE desktop in a VM
+with 3 GiB of RAM: 503 MiB of memory in use with a terminal and the Control
+Center open (`make e2e` with `DESKTOP=xfce` measures it). The minimal twmx
+desktop uses 290 MiB at the login console.
 
 ## kiln: package profiles
 
@@ -136,6 +137,7 @@ archiso/kiln/           archiso profile, derived from upstream releng
 packages/kiln/          pinned kiln-package-manager Git submodule (Rust)
 packages/kiln-install/  the installer (bash and dialog)
 packages/kiln-center/   pinned control-center Git submodule: the Control Center (C, GTK 3)
+packages/kiln-branding/ logo icon, wallpaper and login screen look
 packages/twmx/          PKGBUILD and Kiln's config.h for twmx
 profiles/               core, the seven desktops, apps, developer, audio
 configs/                home skeleton for new users: .xinitrc, .Xresources, .config

@@ -23,6 +23,8 @@ official = [
     "ristretto",       # images
     "mousepad",        # text editor
     "xfce4-appfinder", # Alt+F2 "Run program"
+    "xfce4-whiskermenu-plugin", # start menu
+    "papirus-icon-theme", # icons; the Kiln look uses Papirus-Dark
     "kiln-center",     # Control Center, from Kiln's [kiln] repository
     "polkit-gnome",    # password prompts; kiln-center autostarts it in XFCE
     "xorg-server",

@@ -1,0 +1,18 @@
+<!-- Kiln Linux default wallpaper: brand background with a warm glow and the
+     striped triangle mark in kiln brick. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="58%" r="60%">
+      <stop offset="0" stop-color="#3a2219"/>
+      <stop offset="0.55" stop-color="#1f1c1a"/>
+      <stop offset="1" stop-color="#141414"/>
+    </radialGradient>
+    <mask id="m"><rect width="128" height="128" fill="#fff"/>
+      <g transform="rotate(-14 64 64)" fill="#000"><rect x="-20" y="54" width="170" height="9"/><rect x="-20" y="80" width="170" height="9"/></g>
+    </mask>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#glow)"/>
+  <g transform="translate(800 380) scale(2.5)">
+    <path d="M64 8 L120 116 H8 Z" fill="#a4471f" mask="url(#m)"/>
+  </g>
+</svg>

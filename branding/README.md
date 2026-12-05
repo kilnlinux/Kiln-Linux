@@ -24,4 +24,6 @@ Derived from the mark; update them when it changes:
 
 Used in: `archiso/kiln/airootfs/etc/motd`, `airootfs/etc/kiln/os-release`,
 boot menu titles and colors, `kiln` (`src/ui.rs`), `kiln-install`, `configs/*`,
-`packages/twmx/config.h` (border and dmenu colors).
+`packages/twmx/config.h` (border and dmenu colors), `packages/kiln-branding`
+(the `kiln` logo icon, the wallpaper and the LightDM look; drawn by hand from
+the mark, so redraw them when it changes).
