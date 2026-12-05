@@ -134,6 +134,19 @@ systemd-boot) install, validate and boot to their login manager (LightDM,
 SDDM with the Plasma (Wayland) session, GDM). Checked by screenshot only; the
 test does not log in. GDM shows the Arch logo, not Kiln's.
 
+Run on 2026-12-04/05, on the v0.2.0 ISO (kilnlinux-2026.12.04): XFCE, the
+default since 0.2.0, with the test logging in at LightDM, writing `free -m`
+and `zramctl` to serial from a terminal, and opening the Control Center
+(`boot-center.png`). All four passed; memory in use on the idle desktop with
+a terminal open, 3 GiB VM, zram0 1.4 GiB zstd as swap in each:
+
+| Firmware, boot loader | Root | Used |
+|---|---|---|
+| UEFI, systemd-boot | ext4 | 504 MiB |
+| BIOS, GRUB | ext4 | 497 MiB |
+| UEFI, systemd-boot | ext4 in LUKS2 (passphrase typed at boot) | 499 MiB |
+| UEFI, systemd-boot | btrfs | 511 MiB |
+
 Earlier, a manual install on a VM caught a real bug: the installer wrote a
 boot entry for a fallback initramfs that current Arch no longer builds.
 Validation refused to report success; the entry is gone now.
@@ -182,8 +195,9 @@ across its split packages), microcode and initramfs images on the ESP.
 Firmware is the biggest single item, and is kept: without it, most Wi-Fi and
 GPUs don't work.
 
-Idle RAM, measured once (QEMU, 3 GiB, twmx install, logged in on the TTY,
-55 s after boot, before startx): 290 MiB used, as fastfetch reports it.
+Idle RAM (QEMU, 3 GiB): the XFCE default uses 497 to 511 MiB with a
+terminal open (see the v0.2.0 table above). A twmx install, logged in on the
+TTY 55 s after boot, before startx: 290 MiB used, as fastfetch reports it.
 Boot time is not measured yet. To measure on an installed system, after boot
 and login, idle for a minute:
 
