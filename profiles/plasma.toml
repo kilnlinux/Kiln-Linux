@@ -12,5 +12,10 @@ official = [
     "dolphin",        # file manager
     "plasma-nm",      # network applet (NetworkManager)
     "kscreen",        # display settings
+    "plasma-pa",      # volume applet (the audio profile installs PipeWire)
+    "ark",            # archives
+    "gwenview",       # images
+    "okular",         # PDFs
+    "spectacle",      # screenshots
     "noto-fonts",
 ]

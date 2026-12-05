@@ -33,9 +33,9 @@ TIMEZONE=UTC
 ROOT_PW=          # empty: root account locked, use sudo
 USER_NAME=
 USER_PW=
-DESKTOP=twmx      # a key of DESKTOPS below
+DESKTOP=xfce      # a key of DESKTOPS below
 KERNEL=(linux)    # keys of KERNELS below; the first one boots by default
-EXTRAS=()         # extra profiles: audio, developer
+EXTRAS=(audio apps) # extra profiles: audio, apps, developer
 DISK=
 SCHEME=           # auto (erase DISK) or manual (ESP and ROOT as given)
 ESP=              # FAT32 partition mounted at /boot; the EFI system partition on UEFI
@@ -53,11 +53,11 @@ UNATTENDED=
 # display manager to enable ("-": none) | what the user does after reboot |
 # command a tty1 login runs to start the desktop ("-": none).
 DESKTOPS=(
-    "twmx|twmx: tiling, X11 (Kiln default)|twmx|-|log in on tty1 and twmx starts|startx"
+    "twmx|twmx: tiling, X11|twmx|-|log in on tty1 and twmx starts|startx"
     "i3|i3: tiling, X11|i3|-|log in on tty1 and i3 starts|startx"
     "sway|Sway: tiling, Wayland|sway|-|log in on tty1 and sway starts|sway"
     "hyprland|Hyprland: tiling, Wayland|hyprland|-|log in on tty1 and Hyprland starts|start-hyprland"
-    "xfce|XFCE: desktop environment, X11|xfce|lightdm|log in on the LightDM screen|-"
+    "xfce|XFCE: desktop environment, X11 (Kiln default)|xfce|lightdm|log in on the LightDM screen|-"
     "plasma|KDE Plasma: desktop environment, Wayland|plasma|sddm|log in on the SDDM screen|-"
     "gnome|GNOME: desktop environment, Wayland|gnome|gdm|log in on the GDM screen|-"
     "none|None: command line only|-|-|log in on the console|-"
@@ -133,10 +133,39 @@ ask_network() {
         d --title " Network " --msgbox "Connected to the internet.\n\nEthernet connects automatically." 8 50
         return
     fi
-    d --title " Network " --yesno "Not connected. Ethernet connects automatically over DHCP.\n\nOpen iwctl to connect to Wi-Fi?\n(In iwctl: station wlan0 connect <network>, then exit.)" 11 64 || return
-    clear
-    iwctl
-    online || d --title " Network " --msgbox "Still not connected." 6 40
+    local choice links i
+    while ! online; do
+        choice=$(d --title " Network " --cancel-label Back --menu \
+            "Not connected to the internet.\nEthernet normally connects by itself over DHCP." 13 66 3 \
+            dhcp "Wired: ask the network for an address again (DHCP)" \
+            wifi "Wi-Fi: connect with iwctl" \
+            shell "Shell: set it up by hand; type exit to come back") || return
+        case $choice in
+            dhcp)
+                mapfile -t links < <(networkctl list --no-legend | awk '$3 == "ether" {print $2}')
+                if ((${#links[@]} == 0)); then
+                    d --title " Network " --msgbox "\nNo wired network adapter found." 8 50
+                    continue
+                fi
+                networkctl reconfigure "${links[@]}"
+                d --title " Network " --infobox "\nAsking for an address on ${links[*]}..." 6 60
+                for ((i = 0; i < 20; i++)); do online && break; sleep 1; done
+                online || d --title " Network " --msgbox "\nNo address after 20 seconds. Is the cable plugged in?" 8 60
+                ;;
+            wifi)
+                clear
+                echo "In iwctl: station wlan0 scan, station wlan0 get-networks,"
+                echo "station wlan0 connect <network>, then exit."
+                iwctl
+                ;;
+            shell)
+                clear
+                echo "Set up the network by hand (ip, networkctl, iwctl...). Type exit to return to the installer."
+                bash
+                ;;
+        esac
+    done
+    d --title " Network " --msgbox "\nConnected to the internet." 7 40
 }
 
 ask_hostname() {
@@ -243,11 +272,13 @@ ask_kernel() {
 }
 
 ask_extras() {
-    local on_a=off on_d=off sel
+    local on_a=off on_p=off on_d=off sel
     [[ " ${EXTRAS[*]} " == *" audio "* ]] && on_a=on
+    [[ " ${EXTRAS[*]} " == *" apps "* ]] && on_p=on
     [[ " ${EXTRAS[*]} " == *" developer "* ]] && on_d=on
-    sel=$(d --title " Extras " --separate-output --checklist "Extra Kiln profiles (space to toggle):" 11 66 2 \
+    sel=$(d --title " Extras " --separate-output --checklist "Extra Kiln profiles (space to toggle):" 12 66 3 \
         audio "PipeWire audio" "$on_a" \
+        apps "Firefox, LibreOffice, VLC" "$on_p" \
         developer "git, base-devel (gcc, make), gdb" "$on_d") || return
     EXTRAS=()
     [[ -z $sel ]] || mapfile -t EXTRAS <<<"$sel"
@@ -524,6 +555,8 @@ configure_system() {
     printf '127.0.0.1 localhost\n::1 localhost\n127.0.1.1 %s\n' "$HOSTNAME_NEW" >"$MNT/etc/hosts"
     # Clock sync (part of systemd, not enabled by Arch by default).
     run arch-chroot "$MNT" systemctl enable systemd-timesyncd.service
+    # Compressed swap in RAM (zram-generator, from the core profile); keeps 2-4 GB machines usable.
+    printf '[zram0]\nzram-size = min(ram / 2, 4096)\ncompression-algorithm = zstd\n' >"$MNT/etc/systemd/zram-generator.conf"
 }
 
 apply_profiles() {
@@ -821,7 +854,7 @@ confirm_disk_changes() {
     local typed
     typed=$(d --title " Erase disk " --inputbox "\n$action\n\nType $target to confirm:" 0 64) || return 1
     [[ $typed == "$target" ]] && return 0
-    d --title " Not confirmed " --msgbox "\nNothing was changed.\n" 0 40
+    d --title " Not confirmed " --msgbox "\nNothing was changed.\n" 8 40
     return 1
 }
 
@@ -886,7 +919,8 @@ while true; do
         Install)
             problem=$(settings_problem)
             if [[ -n $problem ]]; then
-                d --title " Not ready " --msgbox "\n$problem" 0 60
+                # Fixed height: auto-size (0) with --cr-wrap hides the message.
+                d --title " Not ready " --msgbox "\n$problem" 9 64
                 continue
             fi
             d --title " Install Kiln Linux? " --defaultno --yes-label Install --no-label Back \
@@ -904,7 +938,7 @@ while true; do
                 exit 0
             fi
             d --title " Installation failed " --ok-label "Show log" --msgbox \
-                "\nKiln Linux is NOT installed. The log ($LOG) follows; scroll with the arrow keys.\n\nBefore trying again: umount -R $MNT$([[ $ENCRYPT == yes ]] && echo "; cryptsetup close $CRYPT_NAME")\n" 0 66
+                "\nKiln Linux is NOT installed. The log ($LOG) follows; scroll with the arrow keys.\n\nBefore trying again: umount -R $MNT$([[ $ENCRYPT == yes ]] && echo "; cryptsetup close $CRYPT_NAME")\n" 12 70
             d --title " Installation log " --exit-label Back --textbox "$LOG" 0 0
             next=Install
             ;;

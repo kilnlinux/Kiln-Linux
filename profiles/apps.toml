@@ -1,0 +1,12 @@
+# Kiln Apps: everyday desktop apps. Apply on top of core and any desktop.
+[profile]
+name = "apps"
+description = "Firefox, LibreOffice, VLC"
+
+[packages]
+official = [
+    "firefox",
+    "libreoffice-fresh",
+    "vlc",
+    "vlc-plugins-all",  # vlc alone plays few formats since Arch split its plugins
+]

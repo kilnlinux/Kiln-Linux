@@ -11,4 +11,5 @@ official = [
     "nano",
     "less",
     "man-db",
+    "zram-generator", # compressed swap in RAM; the installer writes its config
 ]
