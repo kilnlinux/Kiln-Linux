@@ -24,8 +24,10 @@ default, and the `kiln` tool.
 
 The screenshot shows a fresh install with the default XFCE desktop in a VM
 with 3 GiB of RAM: 503 MiB of memory in use with a terminal and the Control
-Center open (`make e2e` with `DESKTOP=xfce` measures it). The minimal twmx
-desktop uses 290 MiB at the login console.
+Center open (`make e2e` with `DESKTOP=xfce` measures it). With 2 GiB of RAM
+and 2 CPUs it uses 491 MiB and leaves 1.4 GiB free, and boots to the login
+screen in 3 seconds from an SSD. The minimal twmx desktop uses 290 MiB at the
+login console.
 
 ## kiln: package profiles
 

@@ -147,6 +147,13 @@ a terminal open, 3 GiB VM, zram0 1.4 GiB zstd as swap in each:
 | UEFI, systemd-boot | ext4 in LUKS2 (passphrase typed at boot) | 499 MiB |
 | UEFI, systemd-boot | btrfs | 511 MiB |
 
+Old-laptop size, 2026-12-05 (`E2E_MEM=2G E2E_SMP=2 DESKTOP=xfce make e2e`,
+v0.2.0 ISO, UEFI, ext4): the same checks pass with 2 GiB of RAM and 2 CPUs.
+491 MiB in use, 1460 MiB available, zram0 976 MiB and unused. `systemd-analyze`:
+3.0 s to graphical.target (277 ms kernel, 1.2 s initrd, 1.6 s userspace;
+firmware and boot loader not included). The VM disk is a qcow2 file on an
+NVMe SSD; a laptop with a hard disk will boot slower.
+
 Earlier, a manual install on a VM caught a real bug: the installer wrote a
 boot entry for a fallback initramfs that current Arch no longer builds.
 Validation refused to report success; the entry is gone now.
@@ -198,7 +205,8 @@ GPUs don't work.
 Idle RAM (QEMU, 3 GiB): the XFCE default uses 497 to 511 MiB with a
 terminal open (see the v0.2.0 table above). A twmx install, logged in on the
 TTY 55 s after boot, before startx: 290 MiB used, as fastfetch reports it.
-Boot time is not measured yet. To measure on an installed system, after boot
+Boot time: 3.0 s from kernel to graphical.target in the 2 GiB VM above, on
+an SSD. Not measured on real hardware yet. To measure on an installed system, after boot
 and login, idle for a minute:
 
 ```sh
