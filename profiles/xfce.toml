@@ -13,6 +13,18 @@ official = [
     "xfce4-settings",
     "xfce4-terminal",
     "thunar",          # file manager
+    "gvfs",            # trash, USB drives and phones in thunar
+    "network-manager-applet", # Wi-Fi in the panel
+    "xfce4-pulseaudio-plugin", # volume in the panel (the audio profile installs PipeWire)
+    "pavucontrol",     # audio settings, opened by the volume plugin
+    "xfce4-power-manager", # battery, brightness, suspend
+    "xfce4-notifyd",   # notifications
+    "xfce4-screenshooter",
+    "ristretto",       # images
+    "mousepad",        # text editor
+    "xfce4-appfinder", # Alt+F2 "Run program"
+    "kiln-center",     # Control Center, from Kiln's [kiln] repository
+    "polkit-gnome",    # password prompts; kiln-center autostarts it in XFCE
     "xorg-server",
     "lightdm",
     "lightdm-gtk-greeter",

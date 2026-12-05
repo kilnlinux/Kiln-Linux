@@ -67,8 +67,8 @@ erasing it. Tab switches buttons, Escape goes back, Exit asks first:
 | Hostname, Locale, Timezone | as named |
 | RootPassword | locked (default; use sudo) or a password |
 | UserAccount | your login, in `wheel`, with sudo |
-| Desktop | twmx (default), i3, Sway, Hyprland, XFCE, KDE Plasma, GNOME, or none |
-| Extras | PipeWire audio, developer tools |
+| Desktop | XFCE (default), KDE Plasma, twmx, i3, Sway, Hyprland, GNOME, or none |
+| Extras | PipeWire audio and apps (Firefox, LibreOffice, VLC), both on by default; developer tools |
 | Kernel | one or more of `linux` (default), `linux-lts`, `linux-zen`, `linux-hardened`; the first boots by default, each other gets its own boot menu entry |
 | Disk | erase a whole disk (1 GiB EFI partition + root), or partition with cfdisk and pick the EFI and root partitions; ext4 or btrfs; optional LUKS2 encryption of root (passphrase at every boot) |
 | BootLoader | systemd-boot (default on UEFI, UEFI only), GRUB (default on BIOS) or Limine |

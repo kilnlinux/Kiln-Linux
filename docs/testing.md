@@ -148,6 +148,11 @@ The manual disk path also works: partitioning a VM disk in cfdisk (GPT, 1 GiB
 EFI System, the rest Linux filesystem), then picking the EFI and root
 partitions in the installer.
 
+Real hardware: the live ISO booted from a USB stick on a real PC on
+2026-11-08. By 2026-11-28 a user had installed Kiln on real hardware from
+the ISO and reported that the installed system works. The machine and the
+options chosen were not recorded.
+
 ## Not yet tested
 
 - [ ] a root password
@@ -161,8 +166,6 @@ partitions in the installer.
       checks that their login manager appears
 - [ ] installer failure path under real faults (e.g. pull the network during
       pacstrap); `tests/installer.py` covers each stage failing with mocked commands
-- [ ] installing on real hardware. The live ISO booted from a USB stick on a
-      real PC on 2026-11-08; nothing was installed
 
 ## Resource use
 

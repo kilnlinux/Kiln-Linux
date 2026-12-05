@@ -33,10 +33,10 @@ if [[ ! -f packages/kiln/Cargo.toml ]]; then
 fi
 say "Checking build dependencies"
 missing=()
-for c in mkarchiso cargo pacman mksquashfs xorriso unshare makepkg repo-add git fakeroot gcc python3; do
+for c in mkarchiso cargo pacman mksquashfs xorriso unshare makepkg repo-add git fakeroot gcc python3 meson; do
     command -v "$c" >/dev/null || missing+=("$c")
 done
-((${#missing[@]} == 0)) || die "missing: ${missing[*]}  (install: sudo pacman -S --needed archiso rust base-devel git)"
+((${#missing[@]} == 0)) || die "missing: ${missing[*]}  (install: sudo pacman -S --needed archiso rust base-devel git meson gtk3)"
 if ((EUID != 0)) && ! grep -q "^$(id -un):" /etc/subuid; then
     die "no /etc/subuid entry for $(id -un); rootless mkarchiso needs one (or run as root)"
 fi
@@ -47,13 +47,28 @@ cargo build --release --locked --manifest-path packages/kiln/Cargo.toml
 say "Building the [kiln] package repository"
 rm -rf -- "$REPO"
 mkdir -p "$REPO" build/makepkg
+# The host's makepkg.conf with Arch's generic flags on top: hosts such as
+# CachyOS build for their own CPU (-march=native, target-cpu=native), and the
+# ISO's packages must run on any x86-64 machine. A --config file also keeps
+# /etc/makepkg.conf.d (CachyOS's rust.conf) out.
+cat /etc/makepkg.conf - >build/makepkg.conf <<'CONF'
+
+# Kiln: Arch's default flags, whatever the host prefers.
+CFLAGS="-march=x86-64 -mtune=generic -O2 -pipe -fno-plt -fexceptions \
+        -Wp,-D_FORTIFY_SOURCE=3 -Wformat -Werror=format-security \
+        -fstack-clash-protection -fcf-protection \
+        -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer"
+CXXFLAGS="$CFLAGS -Wp,-D_GLIBCXX_ASSERTIONS"
+RUSTFLAGS="-Cforce-frame-pointers=yes"
+CONF
 for pkgbuild in packages/*/PKGBUILD; do
     dir=$(dirname "$pkgbuild")
     say "  makepkg $dir"
     # Not -s: makepkg reports missing build dependencies instead of installing them.
-    makepkg_args=(--force --cleanbuild --noconfirm)
-    # This package only copies files; its kiln runtime dependency is built for the ISO, not installed on the host.
-    [[ $dir != packages/kiln-updates ]] || makepkg_args+=(--nodeps)
+    makepkg_args=(--force --cleanbuild --noconfirm --config "$ROOT/build/makepkg.conf")
+    # These depend on kiln at run time, which is built for the ISO, not installed on the host.
+    # kiln-center's build needs (meson, gtk3) are checked above instead.
+    [[ $dir != packages/kiln-updates && $dir != packages/kiln-center ]] || makepkg_args+=(--nodeps)
     (cd "$dir" && BUILDDIR=$ROOT/build/makepkg PKGDEST=$REPO SRCDEST=$ROOT/build/makepkg/src \
         makepkg "${makepkg_args[@]}")
 done

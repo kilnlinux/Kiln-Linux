@@ -1,3 +1,6 @@
 [submodule "packages/kiln"]
 	path = packages/kiln
 	url = https://github.com/kilnlinux/kiln-package-manager.git
+[submodule "packages/kiln-center"]
+	path = packages/kiln-center
+	url = https://github.com/kilnlinux/control-center.git

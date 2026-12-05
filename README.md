@@ -8,7 +8,7 @@
 <h1 align="center">Kiln Linux</h1>
 
 <p align="center">
-  A small Arch Linux distribution with a Void-style installer, a tiling desktop,<br>
+  A small Arch Linux distribution with a Void-style installer, a light XFCE desktop,<br>
   and <code>kiln</code>, which keeps your package sets in plain TOML files.
 </p>
 
@@ -19,10 +19,10 @@
 Kiln Linux is Arch underneath. You keep pacman, the official repositories and
 the Arch wiki. Kiln adds a live ISO that boots on UEFI and BIOS, an installer
 that asks a few questions and sets up systemd-boot, GRUB or Limine, a choice
-of seven desktops with [twmx](https://github.com/arcbaseproject/twmx) as the
+of seven desktops with XFCE, Firefox, LibreOffice and VLC as the
 default, and the `kiln` tool.
 
-The screenshot shows a fresh install with the default twmx desktop: 279
+The screenshot shows a fresh install with the minimal twmx desktop: 279
 packages, 290 MiB of memory in use at the login console, and no Kiln service
 running in the background.
 
@@ -54,6 +54,15 @@ leaves alone anything you installed by hand and anything another active
 profile lists. Run `apply` twice and the second run does nothing.
 [docs/kiln.md](docs/kiln.md) covers the rest.
 
+## Control Center
+
+XFCE installs come with the Control Center (`kiln-center`). It adds and
+removes software sets with one click (kiln profiles underneath), shows what
+each program actually costs in memory and lets you turn off what starts with
+the desktop, checks for updates and cleans the package cache. It is a 94 KB
+native GTK app that opens in about 100 ms and never runs as root.
+[packages/kiln-center/README.md](packages/kiln-center/README.md) has the details.
+
 ## Desktops
 
 The installer offers these. Each one is a kiln profile, so you can add or
@@ -61,11 +70,11 @@ swap one later with `sudo kiln apply <name>`.
 
 | Desktop | Session | Starts with |
 |---|---|---|
-| **twmx** (default) | X11, tiling | a login on tty1 |
+| twmx | X11, tiling | a login on tty1 |
 | i3 | X11, tiling | a login on tty1 |
 | Sway | Wayland, tiling | a login on tty1 |
 | Hyprland | Wayland, tiling | a login on tty1 |
-| XFCE | X11 | the LightDM login screen |
+| **XFCE** (default) | X11 | the LightDM login screen |
 | KDE Plasma | Wayland | the SDDM login screen |
 | GNOME | Wayland | the GDM login screen |
 | None | console | |
@@ -126,8 +135,9 @@ make e2e       # install unattended in QEMU, boot it, take screenshots
 archiso/kiln/           archiso profile, derived from upstream releng
 packages/kiln/          pinned kiln-package-manager Git submodule (Rust)
 packages/kiln-install/  the installer (bash and dialog)
+packages/kiln-center/   pinned control-center Git submodule: the Control Center (C, GTK 3)
 packages/twmx/          PKGBUILD and Kiln's config.h for twmx
-profiles/               core, the seven desktops, developer, audio
+profiles/               core, the seven desktops, apps, developer, audio
 configs/                home skeleton for new users: .xinitrc, .Xresources, .config
 themes/                 Kiln Graphite: the colors, fonts and spacing configs/ is built from
 scripts/                build.sh, test.sh, qemu.sh
@@ -153,8 +163,8 @@ result into twmx, and that path works today. Still missing:
 - broader hardware testing
 
 All seven desktops install and boot in `make e2e`; XFCE, Plasma and GNOME
-are checked only up to their login screen. The live ISO has booted on real
-hardware, but nobody has installed on it yet.
+are checked only up to their login screen. Kiln has been installed on one real
+machine and works there.
 [docs/testing.md](docs/testing.md) keeps the list.
 
 ## License
