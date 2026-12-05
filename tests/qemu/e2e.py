@@ -1,7 +1,8 @@
 """End-to-end test: install Kiln Linux in QEMU, then boot it. Run via tests/qemu/run.sh."""
-import sys, time; sys.path.insert(0, __import__('os').path.dirname(__file__)); from vm import VM
+import os, sys, time; sys.path.insert(0, os.path.dirname(__file__)); from vm import VM
 d, iso, phase, firmware, desktop, encrypt = sys.argv[1:7]
-base = ['-enable-kvm','-cpu','host','-m','3G','-smp','4','-nic','user,model=virtio-net-pci','-vga','std',
+# E2E_MEM and E2E_SMP shrink the VM, e.g. to an old laptop's 2G and 2.
+base = ['-enable-kvm','-cpu','host','-m',os.environ.get('E2E_MEM','3G'),'-smp',os.environ.get('E2E_SMP','4'),'-nic','user,model=virtio-net-pci','-vga','std',
         '-drive',f'file={d}/disk.qcow2,if=virtio,format=qcow2']
 if firmware == 'uefi':
     base += ['-drive','if=pflash,format=raw,readonly=on,file=/usr/share/edk2/x64/OVMF_CODE.4m.fd',
@@ -39,7 +40,7 @@ else:
         v.keys('kilntest-pw\n'); time.sleep(30); v.shot('boot-desktop.png')
         # Idle memory of the fresh desktop, then the Control Center, from a terminal (Ctrl+Alt+T).
         v.hmp('sendkey ctrl-alt-t'); time.sleep(5)
-        v.keys('free -m >/dev/ttyS0; zramctl >/dev/ttyS0; echo KILNTEST-FREE-DONE >/dev/ttyS0; kiln-center &\n')
+        v.keys('free -m >/dev/ttyS0; zramctl >/dev/ttyS0; systemd-analyze >/dev/ttyS0; echo KILNTEST-FREE-DONE >/dev/ttyS0; kiln-center &\n')
         try: v.expect('KILNTEST-FREE-DONE', 30)
         except SystemExit: v.shot('boot-free.png'); v.kill(); raise
         time.sleep(8); v.shot('boot-center.png')

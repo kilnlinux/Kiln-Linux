@@ -7,7 +7,8 @@
 #     get logged in, open their terminal with Super+Return and must print
 #     KILNTEST-BOOT-OK to serial (kiln list works, the window manager and its bar run)
 # Environment: DESKTOP (twmx), FIRMWARE (uefi or bios), BOOTLOADER (systemd-boot
-# on UEFI, grub on BIOS), FS (ext4 or btrfs), ENCRYPT (no or yes), KERNEL (linux).
+# on UEFI, grub on BIOS), FS (ext4 or btrfs), ENCRYPT (no or yes), KERNEL (linux),
+# E2E_MEM and E2E_SMP (the VM's RAM and CPUs; 3G and 4).
 # Screenshots and serial logs land in build/e2e/<desktop>-<firmware>-<bootloader>,
 # plus -<fs>, -luks and -<kernel> when not the default. Needs qemu and edk2-ovmf.
 set -Eeuo pipefail
@@ -21,6 +22,7 @@ name=$DESKTOP-$FIRMWARE-$BOOTLOADER
 [[ $FS == ext4 ]] || name+=-$FS
 [[ $ENCRYPT == no ]] || name+=-luks
 [[ $KERNEL == linux ]] || name+=-$KERNEL
+[[ -z ${E2E_MEM:-} ]] || name+=-mem$E2E_MEM
 D=$PWD/build/e2e/$name
 iso=$(ls -t out/kilnlinux-*.iso | head -n1)
 rm -rf "$D" && mkdir -p "$D"
