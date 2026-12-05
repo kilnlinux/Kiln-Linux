@@ -22,6 +22,7 @@ official = [
     "xfce4-screenshooter",
     "ristretto",       # images
     "mousepad",        # text editor
+    "xfce4-appfinder", # Alt+F2 "Run program"
     "kiln-center",     # Control Center, from Kiln's [kiln] repository
     "polkit-gnome",    # password prompts; kiln-center autostarts it in XFCE
     "xorg-server",
