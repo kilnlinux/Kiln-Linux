@@ -39,7 +39,9 @@ iso() {
     local f
     f=$(ls -t out/kilnlinux-*.iso 2>/dev/null | head -n1) || true
     [[ -n $f ]] || die "no ISO in out/; run: make iso"
-    args+=(-cdrom "$f" -boot order=d)
+    # bootindex, not -boot order=d: UEFI firmware ignores -boot and follows its
+    # saved boot entries, which after an install point at the disk first.
+    args+=(-drive "file=$f,media=cdrom,if=none,id=cd,readonly=on" -device "ide-cd,drive=cd,bootindex=0")
 }
 
 case ${1:-iso} in
