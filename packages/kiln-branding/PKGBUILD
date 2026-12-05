@@ -1,0 +1,16 @@
+pkgname=kiln-branding
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Kiln Linux logo icon, wallpaper and login screen look'
+arch=('any')
+url='https://github.com/kilnlinux/Kiln-Linux'
+license=('MIT')
+
+package() {
+    install -Dm644 "$startdir/kiln.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/kiln.svg"
+    install -Dm644 "$startdir/wallpaper.svg" "$pkgdir/usr/share/backgrounds/kiln/kiln.svg"
+    install -Dm644 "$startdir/login.svg" "$pkgdir/usr/share/backgrounds/kiln/login.svg"
+    # A drop-in, not lightdm-gtk-greeter.conf: that file belongs to lightdm-gtk-greeter.
+    install -Dm644 "$startdir/50-kiln.conf" "$pkgdir/etc/xdg/lightdm/lightdm-gtk-greeter.conf.d/50-kiln.conf"
+    install -Dm644 "$startdir/../../LICENSE" "$pkgdir/usr/share/licenses/kiln-branding/LICENSE"
+}

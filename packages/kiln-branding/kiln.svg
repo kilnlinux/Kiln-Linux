@@ -1,0 +1,9 @@
+<!-- Kiln Linux logo icon (os-release LOGO=kiln): the striped triangle in brand
+     text color on a kiln-brick tile, so it reads on light and dark themes. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs><mask id="m"><rect width="128" height="128" fill="#fff"/>
+    <g transform="rotate(-14 64 64)" fill="#000"><rect x="-20" y="57" width="170" height="7"/><rect x="-20" y="77" width="170" height="7"/></g>
+  </mask></defs>
+  <rect x="4" y="4" width="120" height="120" rx="26" fill="#a4471f"/>
+  <path d="M64 24 L104 100 H24 Z" fill="#EDEDED" mask="url(#m)"/>
+</svg>

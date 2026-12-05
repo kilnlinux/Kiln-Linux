@@ -12,4 +12,5 @@ official = [
     "less",
     "man-db",
     "zram-generator", # compressed swap in RAM; the installer writes its config
+    "kiln-branding",  # logo icon, wallpaper, login screen look
 ]
