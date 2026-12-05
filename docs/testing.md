@@ -154,6 +154,11 @@ v0.2.0 ISO, UEFI, ext4): the same checks pass with 2 GiB of RAM and 2 CPUs.
 firmware and boot loader not included). The VM disk is a qcow2 file on an
 NVMe SSD; a laptop with a hard disk will boot slower.
 
+With Firefox, same VM (`E2E_HEAVY=1`, which also installs the apps extra):
+a minute after opening en.wikipedia.org/wiki/Linux, 1106 MiB in use, 845 MiB
+available, 1 MiB in zram swap. Firefox with one large page costs about
+600 MiB on top of the desktop.
+
 Earlier, a manual install on a VM caught a real bug: the installer wrote a
 boot entry for a fallback initramfs that current Arch no longer builds.
 Validation refused to report success; the entry is gone now.
