@@ -8,7 +8,8 @@
 #     KILNTEST-BOOT-OK to serial (kiln list works, the window manager and its bar run)
 # Environment: DESKTOP (twmx), FIRMWARE (uefi or bios), BOOTLOADER (systemd-boot
 # on UEFI, grub on BIOS), FS (ext4 or btrfs), ENCRYPT (no or yes), KERNEL (linux),
-# E2E_MEM and E2E_SMP (the VM's RAM and CPUs; 3G and 4).
+# E2E_MEM and E2E_SMP (the VM's RAM and CPUs; 3G and 4), E2E_HEAVY=1 (XFCE: also
+# open Firefox on a large page and measure memory again; needs internet).
 # Screenshots and serial logs land in build/e2e/<desktop>-<firmware>-<bootloader>,
 # plus -<fs>, -luks and -<kernel> when not the default. Needs qemu and edk2-ovmf.
 set -Eeuo pipefail
@@ -33,6 +34,7 @@ cp "$here/test.sh" "$D/"
     cat "$here/install.cfg"
     printf 'DESKTOP=%s\nBOOTLOADER=%s\nFS=%s\nENCRYPT=%s\nKERNEL=(%s)\n' "$DESKTOP" "$BOOTLOADER" "$FS" "$ENCRYPT" "$KERNEL"
     [[ $ENCRYPT == no ]] || echo LUKS_PW=kilntest-luks
+    [[ ${E2E_HEAVY:-} != 1 ]] || echo 'EXTRAS=(apps)'   # Firefox for the heavy step
 } >"$D/install.cfg"
 
 python3 -m http.server 8000 --bind 127.0.0.1 --directory "$D" >/dev/null 2>&1 &

@@ -40,8 +40,17 @@ else:
         v.keys('kilntest-pw\n'); time.sleep(30); v.shot('boot-desktop.png')
         # Idle memory of the fresh desktop, then the Control Center, from a terminal (Ctrl+Alt+T).
         v.hmp('sendkey ctrl-alt-t'); time.sleep(5)
-        v.keys('free -m >/dev/ttyS0; zramctl >/dev/ttyS0; systemd-analyze >/dev/ttyS0; echo KILNTEST-FREE-DONE >/dev/ttyS0; kiln-center &\n')
+        # E2E_HEAVY=1: then Firefox on a large page, and memory again a minute later (needs internet).
+        heavy = os.environ.get('E2E_HEAVY') == '1'
+        firefox = ('(firefox https://en.wikipedia.org/wiki/Linux >/dev/null 2>&1 & sleep 60; free -m; zramctl; '
+                   'pgrep -x firefox >/dev/null && echo KILNTEST-HEAVY-DONE) >/dev/ttyS0 2>&1 & ') if heavy else ''
+        v.keys('free -m >/dev/ttyS0; zramctl >/dev/ttyS0; systemd-analyze >/dev/ttyS0; echo KILNTEST-FREE-DONE >/dev/ttyS0; '
+               + firefox + 'kiln-center &\n')
         try: v.expect('KILNTEST-FREE-DONE', 30)
         except SystemExit: v.shot('boot-free.png'); v.kill(); raise
         time.sleep(8); v.shot('boot-center.png')
+        if heavy:
+            try: v.expect('KILNTEST-HEAVY-DONE', 120)
+            except SystemExit: v.shot('boot-heavy.png'); v.kill(); raise
+            v.shot('boot-heavy.png')
     v.hmp('system_powerdown'); time.sleep(10); v.kill()
