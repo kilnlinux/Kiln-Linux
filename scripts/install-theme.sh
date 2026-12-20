@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Install the Mars desktop theme into a staged archiso profile: wallpapers, a
-# Plasma global theme and colour scheme, and the SDDM, installer and BIOS boot
-# backgrounds. Called by build-iso.sh as: install-theme.sh <profile> <accent r,g,b>
+# Plasma global theme and colour scheme, Konsole colours, window borders, the
+# Kiln SDDM login screen, and the installer and BIOS boot backgrounds. Called by build-iso.sh as: install-theme.sh <profile> <accent r,g,b>
 # Only adds files no package owns, so pacman never conflicts with them.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -96,9 +96,25 @@ shrink() {
 }
 shrink "$g/contents/previews/preview.png" 640 360
 
-# SDDM's Breeze theme reads overrides from theme.conf.user (no package owns it).
-install -d "$root/usr/share/sddm/themes/breeze"
-printf '[General]\nbackground=%s\ntype=image\n' "$default_path" > "$root/usr/share/sddm/themes/breeze/theme.conf.user"
+# Login screen: branding/sddm/kiln, selected in airootfs/etc/sddm.conf.d/10-wayland.conf.
+# credit: photo credit shown bottom right; needed for NASA images, empty for our own.
+credit=""
+t=$root/usr/share/sddm/themes/$DISTRO_ID
+install -d "$t"
+cp -r branding/sddm/kiln/. "$t/"
+install -m644 branding/logo/mark-triangle-light.svg "$t/logo.svg"
+printf '[General]\nbackground=%s\nlogo=logo.svg\nproductName=%s\ncredit=%s\n' \
+    "$default_path" "$DISTRO_NAME" "$credit" > "$t/theme.conf"
+sed -i "s|^Theme-Id=.*|Theme-Id=$DISTRO_ID|; s|^Name=.*|Name=$DISTRO_NAME|" "$t/metadata.desktop"
+
+# Konsole: colours and default profile (IBM Plex Mono, from ttf-ibm-plex).
+install -d "$root/usr/share/konsole"
+sed "s|@DISTRO_SHORT@|$DISTRO_NAME|g" branding/plasma/Mars.colorscheme > "$root/usr/share/konsole/${scheme}.colorscheme"
+sed "s|@DISTRO_SHORT@|$DISTRO_NAME|g" branding/plasma/konsole.profile > "$root/usr/share/konsole/${DISTRO_NAME}.profile"
+printf '[Desktop Entry]\nDefaultProfile=%s.profile\n' "$DISTRO_NAME" > "$root/etc/xdg/konsolerc"
+
+# Window borders (Breeze decoration settings).
+install -m644 branding/plasma/kwinrc branding/plasma/breezerc "$root/etc/xdg/"
 
 # Installer slideshow background.
 shrink "$root/etc/calamares/branding/kiln/slide.png" 1280 720

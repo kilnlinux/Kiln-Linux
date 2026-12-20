@@ -39,6 +39,12 @@
 - install-theme.sh dry-run into a scratch profile: all files placed, previews
   and the 640x480 boot splash correct. Not yet seen in a running Plasma/SDDM.
 
+## KDE theme (2026-12-20)
+- SDDM theme: loads in the real sddm-greeter-qt6 (--test-mode, offscreen) with
+  no QML errors; screenshot via a mock harness looks right. Not yet used on a
+  real login (password, session switch, power buttons untested).
+- Konsole scheme/profile and window border config installed; not yet seen running.
+
 ## Not verified
 - Plasma ISO build and boot.
 - Real (non-dry-run) module enable/disable.

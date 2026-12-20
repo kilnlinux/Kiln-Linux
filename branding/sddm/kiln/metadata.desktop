@@ -1,0 +1,12 @@
+[SddmGreeterTheme]
+Name=Kiln
+Description=Kiln login screen
+Author=Kiln Linux
+License=MIT (fonts: SIL Open Font License 1.1, see fonts/)
+Type=sddm-theme
+Version=1.0
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=kiln
+Theme-API=2.0
+QtVersion=6

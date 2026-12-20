@@ -58,6 +58,14 @@
   slideshow background and the BIOS boot splash. Only files no package owns.
   Wallpapers ship as PNG (about 57 MB): the build host has no JPEG encoder
   that reads PNG or SVG.
+- **Custom KDE theme pieces (2026-12-20)**: own SDDM login screen
+  (branding/sddm/kiln, Qt 6, QtQuick + Basic controls only, so it does not
+  depend on Plasma's style), Konsole colours and profile, and Breeze window
+  border settings. All colours come from the Kiln website palette. Panel style
+  and icons stay Breeze: hundreds of SVGs to keep working across Plasma
+  releases. Login screen fonts Sora and Instrument Sans are bundled (OFL, from
+  the website's Fontsource packages; not in Arch); IBM Plex Mono comes from
+  ttf-ibm-plex.
 - **License: MIT**, copied from the sibling KilnLinuxArch project (same contributors).
 - **One Go dependency: BurntSushi/toml** (stdlib has no TOML; spec requires TOML).
 - **Installer: Calamares 3.4.2, built from the AUR PKGBUILD** (`packages/calamares`,

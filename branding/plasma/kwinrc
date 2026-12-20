@@ -1,0 +1,9 @@
+# Window borders: Breeze with no side borders, buttons on the right only.
+# Title bar colours come from the colour scheme (header = window, so they blend in).
+[org.kde.kdecoration2]
+library=org.kde.breeze
+theme=Breeze
+BorderSize=None
+BorderSizeAuto=false
+ButtonsOnLeft=
+ButtonsOnRight=IAX
