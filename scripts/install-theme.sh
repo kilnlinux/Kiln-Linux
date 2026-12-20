@@ -102,7 +102,7 @@ credit=""
 t=$root/usr/share/sddm/themes/$DISTRO_ID
 install -d "$t"
 cp -r branding/sddm/kiln/. "$t/"
-install -m644 branding/logo/mark-triangle-light.svg "$t/logo.svg"
+install -m644 branding/logo/mark-light.svg "$t/logo.svg"
 printf '[General]\nbackground=%s\nlogo=logo.svg\nproductName=%s\ncredit=%s\n' \
     "$default_path" "$DISTRO_NAME" "$credit" > "$t/theme.conf"
 sed -i "s|^Theme-Id=.*|Theme-Id=$DISTRO_ID|; s|^Name=.*|Name=$DISTRO_NAME|" "$t/metadata.desktop"

@@ -72,6 +72,10 @@
   Kernels, Updates); apps get search and category filters; module switches
   show the distroctl --dry-run plan (packages, size, services) before the
   password prompt; updates are checked on start.
+- **Logo: the website's K (2026-12-20)**: replaced the striped triangle, which
+  read close to Arch's own triangle and blurred at panel sizes. One mark for the
+  site and the OS: K with an ember half-sun. ASCII version generated from the SVG
+  geometry by scripts/logo-ascii.py.
 - **License: MIT**, copied from the sibling KilnLinuxArch project (same contributors).
 - **One Go dependency: BurntSushi/toml** (stdlib has no TOML; spec requires TOML).
 - **Installer: Calamares 3.4.2, built from the AUR PKGBUILD** (`packages/calamares`,

@@ -131,16 +131,13 @@ def ash():
     svg("ash", "".join(body), grain=0.06, seed=13)
 
 
-MARK = '''<mask id="m"><rect width="128" height="128" fill="#fff"/>
-  <g transform="rotate(-14 64 64)" fill="#000"><rect x="-20" y="54" width="170" height="9"/><rect x="-20" y="80" width="170" height="9"/></g>
-</mask>'''
-
-
 def mark(name, bg, fg, grain):
-    """The striped triangle, large and cropped by the bottom-right edge."""
+    """The K mark, large and cropped by the bottom-right edge."""
     body = (f'<rect width="{W}" height="{H}" fill="{bg}"/>'
-            f'<g transform="translate(2050 520) scale(17)"><path d="M64 8 L120 116 H8 Z" fill="{fg}" mask="url(#m)"/></g>')
-    svg(name, body, defs=MARK, grain=grain, seed=17)
+            f'<g transform="translate(1700 300) scale(36)"><g fill="{fg}">'
+            '<path d="M10 8h9v48h-9z"/><path d="M19 29.5 42.5 8H55L27.5 32.5z"/><path d="M27.5 31.5 55 56H42.5L19 34.5z"/></g>'
+            '<path fill="#E76B36" d="M37 32a8 8 0 0 1 16 0z"/></g>')
+    svg(name, body, grain=grain, seed=17)
 
 
 def volcano():
@@ -221,6 +218,6 @@ if __name__ == "__main__":
     rings()
     tenmoku()
     ash()
-    mark("mark-dark", CHAR, BRICK, 0.08)
+    mark("mark-dark", CHAR, BONE, 0.08)
     mark("mark-light", BONE, "#1a1a1a", 0.05)
     volcano()

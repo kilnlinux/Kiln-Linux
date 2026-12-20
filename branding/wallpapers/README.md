@@ -7,7 +7,7 @@ Palette: charcoal #1a1a1a, bone #ededed, kiln brick #a4471f.
 - rings: throwing rings inside a wheel-thrown bowl
 - tenmoku: hare's-fur iron glaze
 - ash: wood-fired ash speckle on pale clay (light)
-- mark-dark / mark-light: the striped triangle, cropped
+- mark-dark / mark-light: the K mark, cropped
 - mars.png: painted Martian landscape, supplied by the project owner (not generated)
 - volcano: a Martian shield volcano from orbit; heightmap lit with feDiffuseLighting (slow to render, ~15 s at 4K)
 
