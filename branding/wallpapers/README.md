@@ -8,6 +8,7 @@ Palette: charcoal #1a1a1a, bone #ededed, kiln brick #a4471f.
 - tenmoku: hare's-fur iron glaze
 - ash: wood-fired ash speckle on pale clay (light)
 - mark-dark / mark-light: the striped triangle, cropped
+- mars: sunset on Mars, blue halo round the sun, Phobos, mesas in dust haze
 
 SVG at 3840x2160. Render with `rsvg-convert -w 3840 -h 2160 name.svg -o name.png`.
 Not yet installed into the ISO.

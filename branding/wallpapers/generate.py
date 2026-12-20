@@ -143,6 +143,87 @@ def mark(name, bg, fg, grain):
     svg(name, body, defs=MARK, grain=grain, seed=17)
 
 
+def ridge(rng, base, amp, octaves=7, mesa=None, step=8):
+    """A skyline from fractal noise (octaves halve in size and strength), so it never
+    repeats. mesa=(height) flattens anything above it into a table top, Mars-style."""
+    oc = [(rng.uniform(0, math.tau), 1.3 * 2 ** k * math.tau / W, amp * 0.55 ** k) for k in range(octaves)]
+    pts = []
+    for x in range(-step, W + 2 * step, step):
+        h = sum(a * math.sin(f * x + p) for p, f, a in oc)
+        if mesa is not None and h > mesa:
+            h = mesa + (h - mesa) * 0.08
+        pts.append(f"{x},{base - h:.1f}")
+    return "M" + " L".join(pts) + f" L{W + 2 * step},{H + 10} L{-step},{H + 10} Z"
+
+
+def mars():
+    """Sunset on Mars: dust scatters red, so the sky is butterscotch and the
+    sun itself sits in a cold blue halo. Phobos overhead, mesas fading in the dust."""
+    rng = random.Random(1976)
+    sx, sy = W * 0.66, H * 0.5  # sun, just above the far ridge
+    defs = f'''
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="{H}" gradientUnits="userSpaceOnUse">
+  <stop offset="0" stop-color="#1e1416"/><stop offset=".22" stop-color="#4e2c26"/>
+  <stop offset=".40" stop-color="#a05a38"/><stop offset=".52" stop-color="#dca170"/>
+</linearGradient>
+<radialGradient id="halo" cx="{sx}" cy="{sy}" r="{H * 0.36:.0f}" gradientUnits="userSpaceOnUse">
+  <stop offset="0" stop-color="#f4f8fa"/><stop offset=".04" stop-color="#cfe0ea"/>
+  <stop offset=".16" stop-color="#8fb0c4" stop-opacity=".8"/><stop offset=".45" stop-color="#8a9aa3" stop-opacity=".22"/>
+  <stop offset="1" stop-color="#8a9aa3" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="haze" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#d9a073" stop-opacity="0"/><stop offset=".55" stop-color="#d9a073" stop-opacity=".6"/>
+  <stop offset="1" stop-color="#d9a073" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="rim" x1="0" y1="0" x2="1" y2="0">
+  <stop offset="0" stop-color="#e8a978" stop-opacity="0"/><stop offset=".66" stop-color="#f0b886" stop-opacity=".35"/>
+  <stop offset="1" stop-color="#e8a978" stop-opacity="0"/>
+</linearGradient>
+<radialGradient id="dark" cx=".5" cy=".42" r=".78">
+  <stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/>
+</radialGradient>'''
+    b = [f'<rect width="{W}" height="{H}" fill="url(#sky)"/>']
+    for _ in range(220):
+        x, y = rng.uniform(0, W), H * 0.28 * rng.random() ** 1.6
+        b.append(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{rng.uniform(1, 2.8):.1f}" fill="#f3e6d8" opacity="{rng.uniform(.2, .8) * (1 - y / (H * .28)):.2f}"/>')
+    b.append(f'<rect width="{W}" height="{H}" fill="url(#halo)"/>')
+    b.append(f'<circle cx="{sx}" cy="{sy}" r="26" fill="#fdfefe"/>')
+    # Phobos: small and lumpy, lit from the sun side
+    px, py = W * 0.18, H * 0.16
+    b.append(f'<g transform="rotate(-25 {px} {py})"><ellipse cx="{px}" cy="{py}" rx="30" ry="23" fill="#2e211d"/>'
+             f'<ellipse cx="{px + 8}" cy="{py - 1}" rx="22" ry="19" fill="#9a8476" opacity=".85"/>'
+             f'<circle cx="{px + 2}" cy="{py + 4}" r="5" fill="#5a4a42" opacity=".7"/></g>')
+    layers = [  # base y, amplitude, mesa cap, colour; far to near
+        (H * 0.585, 70, 40, "#c48660"),
+        (H * 0.62, 110, 70, "#a86844"),
+        (H * 0.68, 140, 95, "#874c31"),
+        (H * 0.77, 90, None, "#663624"),
+    ]
+    for i, (base, amp, cap, col) in enumerate(layers):
+        b.append(f'<path d="{ridge(rng, base, amp, mesa=cap)}" fill="{col}"/>')
+        b.append(f'<rect y="{base - amp * .2:.0f}" width="{W}" height="{H * 0.12:.0f}" fill="url(#haze)" opacity="{.95 - i * .28:.2f}"/>')
+    # near dune, with sunlight catching its crest
+    d = ridge(rng, H * 0.87, 70, octaves=4)
+    b.append(f'<path d="{d}" fill="#4a2619"/>')
+    b.append(f'<path d="{d}" fill="none" stroke="url(#rim)" stroke-width="3"/>')
+    fy = H * 0.86
+    for k in range(18):  # wind ripples
+        y = fy + 60 + (H - fy - 50) * (k / 18) ** 0.85
+        pts = " ".join(f"{x},{y + 6 * math.sin(x / (90 + k * 8) + k) + rng.uniform(-2, 2):.0f}" for x in range(0, W + 40, 40))
+        b.append(f'<polyline points="{pts}" fill="none" stroke="#33190f" stroke-width="{1.5 + k * .15:.1f}" opacity="{.25 + k * .02:.2f}"/>')
+    for _ in range(90):  # rocks: shadow pointing away from the sun, sunlit top edge
+        x = rng.uniform(0, W)
+        t = rng.random() ** 2.2
+        y = fy + 70 + (H - fy - 60) * t
+        r = (4 + 44 * t) * rng.uniform(.5, 1.3)
+        lean = -1 if x > sx else 1
+        b.append(f'<ellipse cx="{x + lean * r * 1.7:.0f}" cy="{y + r * .2:.0f}" rx="{r * 2:.1f}" ry="{r * .3:.1f}" fill="#160a07" opacity=".6"/>')
+        rock = f"M{x - r:.0f},{y:.0f} Q{x - r * .7:.0f},{y - r * .95:.0f} {x:.0f},{y - r * .85:.0f} T{x + r:.0f},{y:.0f} Z"
+        b.append(f'<path d="{rock}" fill="{rng.choice(["#2e1710", "#3a1d14", "#26130d"])}"/>')
+        b.append(f'<path d="M{x - r * .55:.0f},{y - r * .72:.0f} Q{x:.0f},{y - r * .98:.0f} {x + r * .5:.0f},{y - r * .7:.0f}" fill="none" stroke="#a8673f" stroke-width="{max(1.5, r * .09):.1f}" opacity=".6"/>')
+    b.append(f'<rect width="{W}" height="{H}" fill="url(#dark)"/>')
+    svg("mars", "".join(b), defs=defs, grain=0.07, seed=21)
+
 if __name__ == "__main__":
     strata()
     rings()
@@ -150,3 +231,4 @@ if __name__ == "__main__":
     ash()
     mark("mark-dark", CHAR, BRICK, 0.08)
     mark("mark-light", BONE, "#1a1a1a", 0.05)
+    mars()
