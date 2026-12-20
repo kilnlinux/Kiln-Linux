@@ -13,7 +13,7 @@ help:
 	@echo "clean   remove build/, out/, bin/ (needs root if an ISO was built)"
 
 doctor:
-	@for t in $(GO) mkarchiso qemu-system-x86_64 qemu-img; do \
+	@for t in $(GO) mkarchiso rsvg-convert qemu-system-x86_64 qemu-img; do \
 	  command -v $$t >/dev/null && echo "ok      $$t" || echo "MISSING $$t"; done
 	@test -r /usr/share/edk2/x64/OVMF_CODE.4m.fd && echo "ok      OVMF" || echo "MISSING OVMF (edk2-ovmf)"
 	@command -v shellcheck >/dev/null && echo "ok      shellcheck" || echo "optional shellcheck (lint skipped)"

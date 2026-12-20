@@ -35,6 +35,10 @@
 ## Installer desktops (2026-12-20, untested)
 - Desktops page (netinstall) + packages step; test with and without network.
 
+## Mars theme (2026-12-20)
+- install-theme.sh dry-run into a scratch profile: all files placed, previews
+  and the 640x480 boot splash correct. Not yet seen in a running Plasma/SDDM.
+
 ## Not verified
 - Plasma ISO build and boot.
 - Real (non-dry-run) module enable/disable.

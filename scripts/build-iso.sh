@@ -44,6 +44,7 @@ HOME_URL="${DISTRO_HOME_URL}"
 BUG_REPORT_URL="${DISTRO_BUG_URL}"
 LOGO=${DISTRO_ID}
 OS
+scripts/install-theme.sh "$stage" "$accent_rgb"
 
 mkarchiso -v -r -w build/work -o out "$stage"
 (cd out && sha256sum ./*.iso > SHA256SUMS)

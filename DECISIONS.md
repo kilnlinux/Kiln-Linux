@@ -48,6 +48,16 @@
   the fallback entry. Cost: rebuild for every Arch kernel release, 1 h+ each.
   No public repo yet, so `distroctl kernel install linux-kiln` works only where
   the package is reachable.
+- **Mars visual theme, name stays Kiln (2026-12-20)**: a distro called "Mars"
+  already exists (getmars.dev), so the name is unchanged and its dithered
+  Olympus Mons artwork is not imitated. `scripts/install-theme.sh` adds a
+  Plasma global theme (`org.<id>.desktop`: Breeze plus the "Kiln Mars" colour
+  scheme and the volcano wallpaper as default), writes the colours into
+  /etc/xdg/kdeglobals (KDE apps read colours from there, not from the scheme
+  file), and sets SDDM's Breeze background (theme.conf.user), the installer
+  slideshow background and the BIOS boot splash. Only files no package owns.
+  Wallpapers ship as PNG (about 57 MB): the build host has no JPEG encoder
+  that reads PNG or SVG.
 - **License: MIT**, copied from the sibling KilnLinuxArch project (same contributors).
 - **One Go dependency: BurntSushi/toml** (stdlib has no TOML; spec requires TOML).
 - **Installer: Calamares 3.4.2, built from the AUR PKGBUILD** (`packages/calamares`,
