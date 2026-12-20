@@ -1,61 +1,162 @@
-# Kiln Linux (working name)
+<div align="center">
 
-Arch Linux, preassembled: a KDE Plasma desktop, and a module system
-that adds or removes whole features (gaming, printing, containers, ...) with a
-preview and without ever touching packages you installed yourself.
+<img src="branding/logo/kiln.svg" width="112" alt="Kiln logo: a K with an ember half-sun">
 
-Name and colors live in `branding/branding.env`. The CLI is `distroctl` for now.
+# Kiln Linux
 
-## Status
+**Your system. Your way. Without the maintenance burden.**
 
-Live ISO with a graphical installer (Calamares), module CLI. See `PROGRESS.md`.
+An Arch Linux distribution with KDE Plasma, a Mars-themed desktop, and a module
+system that adds or removes whole features in one step, and tells you exactly
+what it will change first.
 
-## Build (on Arch or an Arch-based host)
+Release: **Mars** · rolling · x86-64 · [MIT](LICENSE)
 
-    make doctor          # check tools: go, archiso, qemu, edk2-ovmf
-    make build test      # bin/distroctl, unit tests
-    sudo make packages   # build packages/* in a clean chroot -> repo/ (ONLY=name for one)
-    scripts/sync-linux-kiln.sh   # refresh linux-kiln from Arch's kernel package
-    sudo make iso        # out/kiln-YYYY.MM.DD-x86_64.iso + SHA256SUMS
-    make run             # boot it in QEMU/KVM (UEFI, disposable 32G qcow2)
-    make run-disk        # boot what the installer put on that disk
+</div>
 
-Building on a non-Arch host (e.g. Void): run the same commands inside an Arch
-VM or `systemd-nspawn`/chroot made with the Arch bootstrap tarball. The build
-touches only `build/`, `out/` and `bin/` in this repo.
+> [!WARNING]
+> **Pre-alpha.** The live ISO builds and boots, but installing to disk has not
+> passed end to end yet. Do not install Kiln on a machine you depend on.
+> See [What works today](#what-works-today).
+
+---
+
+## Why Kiln
+
+Arch gives you everything and asks you to assemble it. Kiln does the assembly
+and stays out of your way afterwards. It is still Arch underneath: the same
+repositories, the same `pacman`, the same wiki.
+
+- **Modules, not package lists.** Gaming, printing, containers, virtualization and
+  more are *modules*: their packages, services and settings as one unit. Turn one
+  on and Kiln shows what it will install, how much space it takes and which
+  services start, before it asks for your password. Turn it off and only what the
+  module added goes away. Packages you installed yourself are never touched.
+- **Kiln Hub.** One app for apps, modules, kernels and updates, built with KDE's
+  Kirigami so it feels like part of Plasma. Every action goes through `distroctl`,
+  so the GUI and the command line always agree.
+- **A desktop that looks finished.** Plasma 6 on Wayland with Kiln's own colour
+  scheme, login screen, window style, terminal colours and wallpapers, all from
+  one palette.
+- **Guard rails where Arch has none.** Kiln refuses to remove the kernel you are
+  running or your last kernel, warns when you have no fallback kernel, and never
+  does partial upgrades.
+- **No telemetry.** Nothing phones home. The installer makes one request to KDE's
+  GeoIP service to suggest your time zone, and you can turn that off.
+
+## What works today
+
+Honest status, updated with every change. Details are in [PROGRESS.md](PROGRESS.md).
+
+| | Status |
+|---|---|
+| Live ISO (Plasma 6, Wayland) | ✅ Builds and boots in QEMU |
+| `distroctl` CLI and module planner | ✅ Unit-tested; dry runs checked against a real pacman database |
+| Kiln Hub, Kiln Welcome | ✅ Run on the live ISO |
+| Mars theme: colours, login screen, wallpapers | ✅ Seen on the live ISO |
+| Graphical installer (Calamares) | 🚧 Starts; a full install to disk has not finished yet |
+| Extra desktops in the installer (GNOME, Xfce, COSMIC, Hyprland, …) | 🚧 Untested |
+| `linux-kiln` performance kernel | 🚧 Optional; needs the Kiln repository |
+| Hosted, signed package repository | ⏳ Planned |
+| Btrfs snapshots and boot-to-snapshot recovery | ⏳ Planned |
+
+Known limitations are listed in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+
+## Modules
+
+| Module | What it adds |
+|---|---|
+| `bluetooth` | Bluetooth stack and tools |
+| `development` | Compilers, build tools and git |
+| `docker` | Docker engine (rootful daemon) |
+| `flatpak` | Flatpak runtime for sandboxed apps |
+| `gaming` | Steam, GameMode, MangoHud, Gamescope (needs `[multilib]`) |
+| `laptop` | power-profiles-daemon for battery and performance switching |
+| `podman` | Rootless containers |
+| `printing` | CUPS and printer discovery |
+| `scanning` | SANE scanner drivers and a scanning app |
+| `virtualization` | QEMU/KVM with libvirt and virt-manager |
+
+A module is a small TOML file in [`modules/`](modules). The planner resolves the
+dependencies between modules, refuses conflicts, and keeps track of which packages
+each module owns.
 
 ## distroctl
 
-    distroctl info
-    distroctl module list | show <id> | status
-    distroctl --dry-run module enable gaming
-    distroctl app list | install <id> | remove <id>
-    distroctl kernel list | install linux-lts | remove <k>
-    distroctl update check | apply
-    sudo distroctl module enable gaming
-    sudo distroctl module disable gaming
+```console
+$ distroctl --dry-run module enable gaming   # preview: packages, size, services
+$ sudo distroctl module enable gaming
+$ distroctl module list
+$ distroctl app install obs                  # curated apps
+$ distroctl kernel install linux-lts         # add a fallback kernel
+$ distroctl update check
+```
 
-`--json` for scripts, `--yes` to skip the prompt. Exit codes: 0 ok, 1 error,
-2 usage, 3 refused (conflict, dependency, not root, declined).
+`--json` gives machine-readable output, `--yes` skips the confirmation prompt.
+Exit codes: `0` ok, `1` error, `2` usage, `3` refused (conflict, dependency,
+not root, declined).
 
-Rules the module planner enforces (tested in `internal/modules`):
-- A package already installed when a module is enabled is never removed by it.
-- A package needed by another enabled module is never removed.
-- Protected core packages (`modules.Protected`) are never removed.
-- Disabling a module another enabled module depends on is refused.
-- Installing always runs `pacman -Syu` (no partial upgrades).
+## Build it
 
-Module definitions: `modules/*.toml` (installed to `/usr/share/kiln/modules`).
-State: `/var/lib/kiln/modules.json`.
+You need an Arch or Arch-based host. The build only writes to `build/`, `out/`,
+`bin/` and `repo/` inside this repository.
 
-## Layout
+```sh
+make doctor          # check for go, archiso, qemu, edk2-ovmf, rsvg-convert
+make build test      # build distroctl and run the unit tests
+sudo make packages   # build packages/* in a clean chroot into repo/ (ONLY=name for one)
+sudo make iso        # out/kiln-YYYY.MM.DD-x86_64.iso and SHA256SUMS
+make run             # boot the ISO in QEMU/KVM (UEFI, disposable 32 GB disk)
+make run-disk        # boot whatever the installer put on that disk
+```
 
-    archiso/     live ISO profile; installer config in airootfs/etc/calamares
-    apps/        Kiln Welcome and Kiln Hub (Qt6/QML + C++), packaged as kiln-apps
-    apps.toml    curated app list for Kiln Hub
-    packages/    PKGBUILDs we build (calamares, kiln-apps) (derived from archiso releng; @PLACEHOLDERS@ rendered at build)
-    branding/    name, ids, colors
-    cmd/         distroctl entry point
-    internal/    modules (pure planner), system (pacman/systemctl/proc wrappers)
-    modules/     module definitions
-    scripts/     build-iso.sh, run-vm.sh
+To refresh the `linux-kiln` kernel from Arch's kernel package:
+`scripts/sync-linux-kiln.sh`.
+
+## Change the name or colours
+
+Name, release codename, colours and URLs all live in one file,
+[`branding/branding.env`](branding/branding.env). The build fills them into
+every file that needs them, from `os-release` to the installer.
+
+## Repository layout
+
+```
+apps/        Kiln Hub and Kiln Welcome (Qt 6, QML, Kirigami)
+archiso/     live ISO profile, installer configuration
+branding/    logo, wallpapers, Plasma and login screen themes, branding.env
+cmd/         distroctl
+internal/    module planner, kernels, apps, system helpers (Go)
+modules/     module definitions (TOML)
+packages/    PKGBUILDs: kiln-apps, calamares, linux-kiln
+scripts/     build helpers
+```
+
+The reasoning behind the bigger choices is in [DECISIONS.md](DECISIONS.md).
+
+## Contributing
+
+Kiln is early, and bug reports from real hardware are the most useful thing
+right now. When you open an issue, include:
+
+- what you did and what happened
+- `distroctl info` output, or your CPU, GPU and whether you used a VM
+- for installer problems, `session.log` from `~/.cache/calamares/` (or `/root/.cache/calamares/`) on the live system
+
+Changes should keep the project maintainable by one person: small, tested, and
+documented in `PROGRESS.md` and, for decisions, `DECISIONS.md`.
+
+## License
+
+Kiln's own code, configuration and artwork are under the [MIT License](LICENSE).
+
+Kiln builds on other people's work, which keeps its own licence:
+
+- **Arch Linux** packages and repositories; the PKGBUILDs in `packages/` are
+  derived from Arch and AUR packaging. `linux-kiln` is the Linux kernel (GPL-2.0).
+- **Calamares** installer (GPL-3.0-or-later).
+- **KDE Plasma**, **Kirigami** and **Breeze**, which Kiln themes but does not modify.
+- **Sora** and **Instrument Sans** fonts in the login screen theme, under the
+  SIL Open Font License (licence texts in `branding/sddm/kiln/fonts/`).
+
+Kiln Linux is not affiliated with or endorsed by Arch Linux or KDE.

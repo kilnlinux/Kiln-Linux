@@ -50,8 +50,13 @@
   plan dialog screenshotted with real distroctl JSON through a mock runner.
   Real pkexec changes from the new UI untested.
 
+## Live ISO (2026-12-20, owner's QEMU run)
+- Builds and boots to Plasma; Kiln Hub runs with the Mars theme.
+- Installer reached unpackfs and failed on missing microcode images; fixed in
+  5821672, retest pending.
+
 ## Not verified
-- Plasma ISO build and boot.
+- Full install to disk and reboot.
 - Real (non-dry-run) module enable/disable.
 
 ## Known issues / limits
