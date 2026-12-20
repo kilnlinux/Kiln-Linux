@@ -224,6 +224,79 @@ def mars():
     b.append(f'<rect width="{W}" height="{H}" fill="url(#dark)"/>')
     svg("mars", "".join(b), defs=defs, grain=0.07, seed=21)
 
+def volcano():
+    """Orbital view of a Martian shield volcano: a heightmap (shield, cliff
+    escarpment, nested caldera, lava flows, craters, fractal noise) lit by a low
+    sun with feDiffuseLighting, then mapped to the clay palette."""
+    rng = random.Random(1971)
+    cx, cy = W * 0.6, H * 0.52
+    R = H * 0.62
+    defs = f'''
+<radialGradient id="shield" cx="{cx}" cy="{cy}" r="{R}" gradientUnits="userSpaceOnUse" gradientTransform="translate({cx} {cy}) scale(1.18 1) translate({-cx} {-cy})">
+  <stop offset="0" stop-color="#c8c8c8"/><stop offset=".55" stop-color="#8a8a8a"/>
+  <stop offset=".86" stop-color="#666"/><stop offset=".9" stop-color="#3c3c3c"/><stop offset="1" stop-color="#383838" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="pit"><stop offset="0" stop-color="#585858"/><stop offset=".8" stop-color="#5e5e5e"/>
+  <stop offset=".95" stop-color="#c4c4c4"/><stop offset="1" stop-color="#c8c8c8" stop-opacity="0"/></radialGradient>
+<radialGradient id="crater"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset=".72" stop-color="#000" stop-opacity=".3"/>
+  <stop offset=".88" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<filter id="relief" filterUnits="userSpaceOnUse" x="-400" y="-400" width="{W + 800}" height="{H + 800}" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency="0.0028" numOctaves="7" seed="4" result="n"/>
+  <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .5 .5 0 0 0" result="nh"/>
+  <feTurbulence type="fractalNoise" baseFrequency="0.0016" numOctaves="4" seed="12" result="warp"/>
+  <feGaussianBlur in="SourceGraphic" stdDeviation="3.5" result="soft"/>
+  <feDisplacementMap in="soft" in2="warp" scale="170" xChannelSelector="R" yChannelSelector="G" result="warped"/>
+  <!-- the warp pulls in empty pixels from past the edge; back them with the plains level -->
+  <feFlood flood-color="#3a3a3a" result="plains"/>
+  <feComposite in="warped" in2="plains" operator="over" result="bent"/>
+  <feColorMatrix in="bent" type="luminanceToAlpha" result="h"/>
+  <feComposite in="h" in2="nh" operator="arithmetic" k2="1" k3=".4" k4="-.16" result="raw"/>
+  <!-- fine noise dithers the 8-bit height so gradients light without terraces. Smoothing is
+       done by the blur before the warp: rsvg ignores edgeMode, so a blur here leaves a border seam -->
+  <feTurbulence type="fractalNoise" baseFrequency="0.35" numOctaves="2" seed="5" result="fine"/>
+  <feColorMatrix in="fine" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0" result="fineh"/>
+  <feComposite in="raw" in2="fineh" operator="arithmetic" k2="1" k3=".025" k4="-.0125" result="height"/>
+  <feDiffuseLighting in="height" surfaceScale="56" diffuseConstant="1.15" lighting-color="#fff" result="lit">
+    <feDistantLight azimuth="200" elevation="22"/>
+  </feDiffuseLighting>
+  <feTurbulence type="fractalNoise" baseFrequency="0.0009" numOctaves="3" seed="9" result="dust"/>
+  <feColorMatrix in="dust" type="matrix" values=".33 .33 .33 0 0  .33 .33 .33 0 0  .33 .33 .33 0 0  0 0 0 0 1" result="dustg"/>
+  <feComposite in="lit" in2="dustg" operator="arithmetic" k1="1.25" k2=".25" result="shade"/>
+  <feComponentTransfer in="shade">
+    <feFuncR type="table" tableValues="0.02 0.04 0.1 0.26 0.62 0.95 1"/>
+    <feFuncG type="table" tableValues="0.015 0.022 0.045 0.1 0.25 0.55 0.82"/>
+    <feFuncB type="table" tableValues="0.015 0.018 0.025 0.04 0.08 0.22 0.5"/>
+  </feComponentTransfer>
+</filter>
+<radialGradient id="vig" cx=".55" cy=".5" r=".75"><stop offset=".5" stop-color="#000" stop-opacity="0"/>
+  <stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient>'''
+    # drawn past the edges so the warp never pulls in empty space
+    h = [f'<rect x="-400" y="-400" width="{W + 800}" height="{H + 800}" fill="#3a3a3a"/>', f'<rect x="-400" y="-400" width="{W + 800}" height="{H + 800}" fill="url(#shield)"/>']
+    # lava flows: long lobes running down the flanks, slightly raised
+    for _ in range(320):
+        a = rng.uniform(0, math.tau)
+        r0 = R * rng.uniform(.2, .55)
+        r1 = R * rng.uniform(.7, 1.05)
+        wob = rng.uniform(-.25, .25)
+        x0, y0 = cx + r0 * 1.18 * math.cos(a), cy + r0 * math.sin(a)
+        xm, ym = cx + (r0 + r1) / 2 * 1.18 * math.cos(a + wob), cy + (r0 + r1) / 2 * math.sin(a + wob)
+        x1, y1 = cx + r1 * 1.18 * math.cos(a + wob * 1.6), cy + r1 * math.sin(a + wob * 1.6)
+        h.append(f'<path d="M{x0:.0f},{y0:.0f} Q{xm:.0f},{ym:.0f} {x1:.0f},{y1:.0f}" stroke="#fff" stroke-width="{rng.uniform(24, 70):.0f}" stroke-linecap="round" fill="none" opacity="{rng.uniform(.025, .06):.2f}"/>')
+    # nested caldera: overlapping collapse pits, the youngest deepest
+    for dx, dy, r, depth in [(0, 0, 210, 0), (-120, -40, 150, 1), (90, 60, 120, 2), (-30, 110, 85, 3), (60, -95, 70, 3)]:
+        h.append(f'<ellipse cx="{cx + dx}" cy="{cy + dy}" rx="{r * 1.1}" ry="{r}" fill="url(#pit)" opacity="{1 - depth * .08:.2f}"/>')
+    # impact craters on the plains, rarer on the young volcano
+    for _ in range(120):
+        x, y = rng.uniform(0, W), rng.uniform(0, H)
+        d = math.hypot((x - cx) / 1.18, y - cy) / R
+        if d < 0.9 and rng.random() < 0.85:
+            continue
+        r = rng.choice([8, 10, 14, 18, 24, 30]) * (rng.uniform(2, 4.5) if rng.random() < .05 else 1)
+        h.append(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{r:.0f}" fill="url(#crater)"/>')
+    body = f'<g filter="url(#relief)">{"".join(h)}</g><rect width="{W}" height="{H}" fill="url(#vig)"/>'
+    svg("volcano", body, defs=defs, grain=0.06, seed=27)
+
+
 if __name__ == "__main__":
     strata()
     rings()
@@ -232,3 +305,4 @@ if __name__ == "__main__":
     mark("mark-dark", CHAR, BRICK, 0.08)
     mark("mark-light", BONE, "#1a1a1a", 0.05)
     mars()
+    volcano()
