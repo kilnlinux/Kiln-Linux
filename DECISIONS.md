@@ -81,6 +81,13 @@
   once in branding.env (DISTRO_CODENAME); appears in os-release (VERSION,
   VERSION_CODENAME=mars, PRETTY_NAME "Kiln Linux (Mars)"), so fastfetch and
   hostnamectl show it, and in the installer's versioned name.
+- **Power profiles via power-profiles-daemon (2026-12-20)**: shipped and enabled
+  on every install; Plasma's battery applet is the GUI, `distroctl profile
+  list|set` the CLI (powersave, balanced, performance; only those the machine
+  supports). Gaming is GameMode in the gaming module, not a separate profile.
+  The laptop module only held power-profiles-daemon, so it was removed. Not
+  built: power limits, I/O scheduler, refresh-rate or indexing tweaks; they
+  vary per machine and are hard to make reliable.
 - **License: MIT**, copied from the sibling KilnLinuxArch project (same contributors).
 - **One Go dependency: BurntSushi/toml** (stdlib has no TOML; spec requires TOML).
 - **Installer: Calamares 3.4.2, built from the AUR PKGBUILD** (`packages/calamares`,

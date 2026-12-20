@@ -109,6 +109,7 @@ pcsclite
 pipewire
 pipewire-alsa
 pipewire-pulse
+power-profiles-daemon
 plasma-desktop
 plasma-nm
 plasma-pa

@@ -41,6 +41,9 @@ repositories, the same `pacman`, the same wiki.
 - **Guard rails where Arch has none.** Kiln refuses to remove the kernel you are
   running or your last kernel, warns when you have no fallback kernel, and never
   does partial upgrades.
+- **Power profiles.** Power Saver, Balanced and Performance through
+  power-profiles-daemon, switchable from Plasma's battery applet or with
+  `distroctl profile set`. Standard kernel interfaces, no hidden tuning.
 - **No telemetry.** Nothing phones home. The installer makes one request to KDE's
   GeoIP service to suggest your time zone, and you can turn that off.
 
@@ -54,6 +57,7 @@ Honest status, updated with every change. Details are in [PROGRESS.md](PROGRESS.
 | `distroctl` CLI and module planner | ✅ Unit-tested; dry runs checked against a real pacman database |
 | Kiln Hub, Kiln Welcome | ✅ Run on the live ISO |
 | Mars theme: colours, login screen, wallpapers | ✅ Seen on the live ISO |
+| Power profiles (`distroctl profile`) | 🚧 Tested on a dev machine, not yet on the ISO |
 | Graphical installer (Calamares) | 🚧 Starts; a full install to disk has not finished yet |
 | Extra desktops in the installer (GNOME, Xfce, COSMIC, Hyprland, …) | 🚧 Untested |
 | `linux-kiln` performance kernel | 🚧 Optional; needs the Kiln repository |
@@ -70,8 +74,7 @@ Known limitations are listed in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 | `development` | Compilers, build tools and git |
 | `docker` | Docker engine (rootful daemon) |
 | `flatpak` | Flatpak runtime for sandboxed apps |
-| `gaming` | Steam, GameMode, MangoHud, Gamescope (needs `[multilib]`) |
-| `laptop` | power-profiles-daemon for battery and performance switching |
+| `gaming` | Steam, GameMode (tunes for performance while a game runs), MangoHud, Gamescope (needs `[multilib]`) |
 | `podman` | Rootless containers |
 | `printing` | CUPS and printer discovery |
 | `scanning` | SANE scanner drivers and a scanning app |
@@ -90,6 +93,8 @@ $ distroctl module list
 $ distroctl app install obs                  # curated apps
 $ distroctl kernel install linux-lts         # add a fallback kernel
 $ distroctl update check
+$ distroctl profile list                     # powersave, balanced, performance
+$ distroctl profile set performance          # no root needed
 ```
 
 `--json` gives machine-readable output, `--yes` skips the confirmation prompt.

@@ -8,6 +8,7 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"os/exec"
 	"slices"
 	"sort"
 	"strings"
@@ -15,6 +16,7 @@ import (
 	"kiln/internal/apps"
 	"kiln/internal/kernels"
 	"kiln/internal/modules"
+	"kiln/internal/profiles"
 	"kiln/internal/system"
 )
 
@@ -53,6 +55,8 @@ Commands:
   kernel install|remove <k>  linux, linux-lts, linux-zen, linux-hardened
   update check               pending upgrades (no root needed)
   update apply               full system upgrade (pacman -Syu)
+  profile list               power profiles and which is active
+  profile set <name>         powersave, balanced or performance (no root needed)
 
 Flags:
 `
@@ -112,6 +116,8 @@ func dispatch(args []string) error {
 		return kernelCmd(args[1:])
 	case "update":
 		return updateCmd(args[1:])
+	case "profile":
+		return profileCmd(args[1:])
 	case "module":
 		if len(args) < 2 {
 			return flag.ErrHelp
@@ -554,6 +560,50 @@ func kernelCmd(args []string) error {
 		return err
 	}
 	return system.RegenerateGrub()
+}
+
+// profileCmd drives power-profiles-daemon. Its polkit policy lets the active
+// local user switch profiles, so this runs without pkexec.
+func profileCmd(args []string) error {
+	out, err := exec.Command("powerprofilesctl", "list").Output()
+	if err != nil {
+		return fmt.Errorf("power-profiles-daemon is not available (powerprofilesctl list: %w)", err)
+	}
+	ps := profiles.Parse(string(out))
+	switch {
+	case len(args) == 1 && args[0] == "list":
+		return emit(ps, func() {
+			for _, p := range ps {
+				mark := " "
+				if p.Active {
+					mark = "*"
+				}
+				fmt.Printf("%s %-12s %s\n", mark, p.ID, p.Name)
+			}
+		})
+	case len(args) == 2 && args[0] == "set":
+		d := profiles.Daemon(args[1])
+		ok := false
+		for _, p := range ps {
+			ok = ok || profiles.Daemon(p.ID) == d
+		}
+		if d == "" || !ok {
+			var ids []string
+			for _, p := range ps {
+				ids = append(ids, p.ID)
+			}
+			return refused{fmt.Errorf("unknown or unsupported profile %q; this machine offers %s", args[1], strings.Join(ids, ", "))}
+		}
+		fmt.Printf("Switch to %s\n", args[1])
+		if dryRun {
+			return nil
+		}
+		if b, err := exec.Command("powerprofilesctl", "set", d).CombinedOutput(); err != nil {
+			return fmt.Errorf("powerprofilesctl set %s: %w: %s", d, err, strings.TrimSpace(string(b)))
+		}
+		return nil
+	}
+	return flag.ErrHelp
 }
 
 func updateCmd(args []string) error {
