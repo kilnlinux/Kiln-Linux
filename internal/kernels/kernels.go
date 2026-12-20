@@ -7,6 +7,20 @@ import "strings"
 // linux-kiln comes from Kiln's own repository (see packages/linux-kiln).
 var Known = []string{"linux", "linux-kiln", "linux-lts", "linux-zen", "linux-hardened"}
 
+// Offered reports whether a kernel can be installed with these pacman repos.
+// linux-kiln needs the kiln repo, which is not hosted yet; the rest are in core/extra.
+func Offered(name string, repos []string) bool {
+	if name == "linux-kiln" {
+		for _, r := range repos {
+			if r == "kiln" {
+				return true
+			}
+		}
+		return false
+	}
+	return true
+}
+
 func IsKnown(name string) bool {
 	for _, k := range Known {
 		if k == name {

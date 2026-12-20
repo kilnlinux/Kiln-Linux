@@ -243,6 +243,15 @@ func Version(pkg string) string {
 	return ""
 }
 
+// Repos lists the repositories in pacman.conf (pacman-conf needs no root or network).
+func Repos() []string {
+	out, err := exec.Command("pacman-conf", "--repo-list").Output()
+	if err != nil {
+		return nil
+	}
+	return strings.Fields(string(out))
+}
+
 // RegenerateGrub rewrites the GRUB menu after kernels change; a no-op on
 // systems without GRUB.
 func RegenerateGrub() error {

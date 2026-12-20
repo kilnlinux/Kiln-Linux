@@ -28,3 +28,13 @@ func TestCanRemove(t *testing.T) {
 		t.Error("refused a safe removal")
 	}
 }
+
+func TestOffered(t *testing.T) {
+	core := []string{"core", "extra"}
+	if Offered("linux-kiln", core) {
+		t.Error("linux-kiln offered without the kiln repo")
+	}
+	if !Offered("linux-kiln", append(core, "kiln")) || !Offered("linux-lts", core) {
+		t.Error("kernel with its repo not offered")
+	}
+}

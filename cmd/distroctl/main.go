@@ -496,8 +496,12 @@ func kernelCmd(args []string) error {
 			Running   bool   `json:"running"`
 		}
 		rows := []row{}
+		repos := system.Repos()
 		for _, k := range kernels.Known {
 			v := system.Version(k)
+			if v == "" && !kernels.Offered(k, repos) {
+				continue // not installable from the configured repos
+			}
 			rows = append(rows, row{k, v, v != "", k == running})
 		}
 		return emit(rows, func() {
@@ -518,6 +522,9 @@ func kernelCmd(args []string) error {
 	k := args[1]
 	if !kernels.IsKnown(k) {
 		return refused{fmt.Errorf("unknown kernel %q; choose one of %s", k, strings.Join(kernels.Known, ", "))}
+	}
+	if args[0] == "install" && !kernels.Offered(k, system.Repos()) {
+		return refused{fmt.Errorf("%s is not in any configured repository; the kiln repository is not available yet", k)}
 	}
 	if args[0] == "remove" {
 		if !slices.Contains(installed, k) {
