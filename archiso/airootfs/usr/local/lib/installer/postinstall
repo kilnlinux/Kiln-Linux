@@ -58,6 +58,12 @@ if pacman -Qq linux-kiln &>/dev/null; then
     fi
 fi
 
+# Extra desktops may be added by the installer; start new users in Plasma.
+# SDDM then remembers each user's last session.
+install -d -o sddm -g sddm /var/lib/sddm
+printf '[Last]\nSession=/usr/share/wayland-sessions/plasma.desktop\n' > /var/lib/sddm/state.conf
+chown sddm:sddm /var/lib/sddm/state.conf
+
 # Live-only packages. One at a time so a package still required elsewhere is kept, not fatal.
 for p in calamares mkinitcpio-archiso archinstall clonezilla cloud-init open-vm-tools \
          virtualbox-guest-utils-nox hyperv qemu-guest-agent livecd-sounds; do

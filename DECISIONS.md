@@ -66,6 +66,14 @@
 - **Btrfs default, ext4 offered.** Subvolumes @, @home, @cache, @log (Calamares
   defaults; snapper-friendly). Swap: none or file; zram-generator always.
 - **Root locked on install** (releng ships empty root password); wheel + sudo.
-- **No installer network calls**: geoip off, no log upload server.
+- **No installer location lookup or log upload**: geoip off, no upload server.
+  The only request is the welcome page's internet check (archlinux.org).
+- **Extra desktops at install time (2026-12-20)**: Calamares netinstall page
+  offers GNOME, Xfce, Cinnamon, MATE, LXQt, Budgie, COSMIC, Hyprland, Sway on
+  top of the offline Plasma base. Online only (`packages` skips without
+  internet), always after a full -Sy/-Su so it is never a partial upgrade.
+  SDDM stays the login manager for all; new users start in Plasma. Desktops are
+  upstream defaults, no Kiln theming. Not distroctl modules: they install
+  package groups, which the module ownership tracking does not model.
 - **No linux-lts yet** on the ISO/installs (spec wants a fallback kernel): ~150 MB
   and boot-menu work; next.

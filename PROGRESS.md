@@ -32,6 +32,9 @@
 - Missing vs CachyOS: background update notifier (cachy-update), Arch news
   before updating, AUR.
 
+## Installer desktops (2026-12-20, untested)
+- Desktops page (netinstall) + packages step; test with and without network.
+
 ## Not verified
 - Plasma ISO build and boot.
 - Real (non-dry-run) module enable/disable.
