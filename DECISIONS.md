@@ -52,7 +52,7 @@
   already exists (getmars.dev), so the name is unchanged and its dithered
   Olympus Mons artwork is not imitated. `scripts/install-theme.sh` adds a
   Plasma global theme (`org.<id>.desktop`: Breeze plus the "Kiln Mars" colour
-  scheme and the volcano wallpaper as default), writes the colours into
+  scheme and mars.png as the default wallpaper), writes the colours into
   /etc/xdg/kdeglobals (KDE apps read colours from there, not from the scheme
   file), and sets SDDM's Breeze background (theme.conf.user), the installer
   slideshow background and the BIOS boot splash. Only files no package owns.

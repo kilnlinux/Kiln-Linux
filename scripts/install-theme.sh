@@ -11,7 +11,7 @@ root=$stage/airootfs
 . branding/branding.env
 command -v rsvg-convert >/dev/null || { echo "install-theme: rsvg-convert missing (pacman -S librsvg)" >&2; exit 1; }
 
-default=volcano                      # default wallpaper, by file name in branding/wallpapers
+default=mars                         # default wallpaper, by file name in branding/wallpapers
 lnf=org.${DISTRO_ID}.desktop         # Plasma global theme id
 scheme=${DISTRO_NAME}Mars            # colour scheme id
 declare -A title=([volcano]="Shield Volcano" [mars]="Mars" [strata]="Strata" [rings]="Throwing Rings"

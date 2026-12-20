@@ -14,4 +14,4 @@ Palette: charcoal #1a1a1a, bone #ededed, kiln brick #a4471f.
 SVG at 3840x2160. Render with `rsvg-convert -w 3840 -h 2160 name.svg -o name.png`.
 `scripts/install-theme.sh` renders every SVG (and copies every PNG) into the ISO as
 Plasma wallpaper packages, `/usr/share/wallpapers/Kiln-<file>/`. The default
-(volcano) is set there, together with the Mars colour scheme in `../plasma/`.
+(mars) is set there, together with the Mars colour scheme in `../plasma/`.
