@@ -29,6 +29,15 @@ trap 'umount "$chroot" 2>/dev/null || true' EXIT
 arch-chroot "$chroot" pacman -Syu --noconfirm
 
 # ONLY=name builds just that package (linux-kiln takes an hour or more).
+# shortcut: unsigned local repo, fine for local ISO builds; sign before publishing a repo.
+# Rebuilt from scratch after every package, so an interrupted run never leaves
+# the database describing files that have since been replaced (--new would also
+# keep a stale checksum for a package rebuilt at the same version).
+update_db() {
+    rm -f "$repo"/kiln.{db,files}{,.tar.gz,.tar.gz.old}
+    repo-add -q "$repo/kiln.db.tar.gz" "$repo"/*.pkg.tar.zst
+}
+
 for dir in packages/${ONLY:-*}/; do
     name=$(basename "$dir")
     # Skip a versioned package whose file is already in the repo; kiln-apps
@@ -54,11 +63,7 @@ for dir in packages/${ONLY:-*}/; do
     arch-chroot "$chroot" su builder -c "cd ~/$name && makepkg --syncdeps --noconfirm --cleanbuild --force" \
         2>&1 | tee "build/$name.log"
     cp "$chroot/home/builder/$name"/*.pkg.tar.zst "$repo/"
+    update_db
 done
 
-# shortcut: unsigned local repo, fine for local ISO builds; sign before publishing a repo.
-# Rebuild the database from scratch: --new would keep a stale entry (and
-# checksum) for a package rebuilt at the same version.
-rm -f "$repo"/kiln.{db,files}{,.tar.gz,.tar.gz.old}
-repo-add "$repo/kiln.db.tar.gz" "$repo"/*.pkg.tar.zst
 [[ -n ${SUDO_UID:-} ]] && chown -R "$SUDO_UID:$SUDO_GID" repo build/*.log
