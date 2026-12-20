@@ -3,7 +3,6 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 [[ $EUID -eq 0 ]] || { echo "build-iso: run as root (sudo make iso)" >&2; exit 1; }
-[[ -x bin/distroctl ]] || { echo "build-iso: run 'make build' first" >&2; exit 1; }
 [[ -f repo/x86_64/kiln.db ]] || { echo "build-iso: local repo missing, run 'sudo make packages' first" >&2; exit 1; }
 # shellcheck source=../branding/branding.env
 . branding/branding.env
@@ -21,6 +20,33 @@ if ! tar -tzf repo/x86_64/kiln.db.tar.gz | grep -q '^linux-kiln-[0-9]'; then
     sed -i '/^linux-kiln$/d' "$stage/packages.x86_64"
     sed -i '/vmlinuz-linux-kiln"$/,+2d' "$stage/airootfs/etc/calamares/modules/unpackfs.conf"
 fi
+# kiln-keyring exists once the signing key does (make keygen). Without it the
+# ISO cannot verify the online [kiln] repo, so it ships without either.
+if ! tar -tzf repo/x86_64/kiln.db.tar.gz | grep -q '^kiln-keyring-[0-9]'; then
+    echo "build-iso: kiln-keyring not in repo/, building without the online [kiln] repo" >&2
+    sed -i '/^kiln-keyring$/d' "$stage/packages.x86_64"
+# Only point systems at the repo once it is published: an unreachable [kiln]
+# would make every `pacman -Syu` fail.
+elif curl -fsIL --max-time 15 "$DISTRO_REPO_URL/kiln.db" >/dev/null; then
+    # pacman owns /etc/pacman.conf, so it cannot ship in airootfs (copied before
+    # pacstrap); a hook adds [kiln] once pacman is installed, and on later
+    # upgrades only if someone removed it.
+    cat > "$stage/airootfs/etc/pacman.d/hooks/kiln-repo.hook" <<HOOK
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = pacman
+
+[Action]
+Description = Adding the [kiln] repository to pacman.conf...
+When = PostTransaction
+Depends = grep
+Exec = /bin/sh -c 'grep -q "^\\[kiln\\]" /etc/pacman.conf || printf "\\n[kiln]\\nServer = %s\\n" "$DISTRO_REPO_URL" >> /etc/pacman.conf'
+HOOK
+else
+    echo "build-iso: $DISTRO_REPO_URL/kiln.db not reachable (run make publish); building without the online [kiln] repo" >&2
+fi
 # Local repo with our own packages (calamares). Build-time only: the ISO's
 # /etc/pacman.conf comes from the pacman package, not from this file.
 sed -i "/^\[core\]/i [kiln]\nSigLevel = Optional TrustAll\nServer = file://$PWD/repo/x86_64\n" "$stage/pacman.conf"
@@ -35,12 +61,8 @@ grep -rlE '@(DISTRO_[A-Z_]+|ACCENT|BG|FG)(_HEX|_RGB)?@' "$stage" | xargs -r sed 
   -e "s|@FG@|${DISTRO_FG}|g" -e "s|@FG_HEX@|${DISTRO_FG#\#}|g"
 
 root=$stage/airootfs
-install -Dm755 bin/distroctl "$root/usr/bin/distroctl"
 install -Dm644 branding/logo/logo.txt "$root/usr/share/${DISTRO_ID}/logo"
 install -Dm644 branding/logo/kiln.svg "$root/usr/share/icons/hicolor/scalable/apps/${DISTRO_ID}.svg"
-install -d "$root/usr/share/${DISTRO_ID}/modules"
-install -m644 modules/*.toml "$root/usr/share/${DISTRO_ID}/modules/"
-install -m644 apps.toml "$root/usr/share/${DISTRO_ID}/apps.toml"
 # Applied by airootfs/etc/pacman.d/hooks/os-release.hook (filesystem owns /usr/lib/os-release).
 cat > "$root/usr/share/${DISTRO_ID}/os-release" <<OS
 NAME="${DISTRO_PRETTY_NAME}"

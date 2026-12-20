@@ -1,0 +1,12 @@
+[Unit]
+Description=Daily check for Kiln Linux updates
+
+[Timer]
+# Ten minutes after login, then daily; a missed day runs at the next login.
+OnStartupSec=10min
+OnCalendar=daily
+Persistent=true
+RandomizedDelaySec=30min
+
+[Install]
+WantedBy=timers.target

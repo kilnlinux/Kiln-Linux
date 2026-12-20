@@ -1,0 +1,4 @@
+[submodule "packages/linux-kiln"]
+	path = packages/linux-kiln
+	url = https://github.com/kilnlinux/kiln-kernel.git
+	branch = main

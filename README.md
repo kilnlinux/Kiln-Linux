@@ -61,7 +61,7 @@ Honest status, updated with every change. Details are in [PROGRESS.md](PROGRESS.
 | Graphical installer (Calamares) | 🚧 Starts; a full install to disk has not finished yet |
 | Extra desktops in the installer (GNOME, Xfce, COSMIC, Hyprland, …) | 🚧 Untested |
 | `linux-kiln` performance kernel | 🚧 Optional; needs the Kiln repository |
-| Hosted, signed package repository | ⏳ Planned |
+| Signed `[kiln]` package repository and update notifications | 🚧 Built and tested locally; not published yet |
 | Btrfs snapshots and boot-to-snapshot recovery | ⏳ Planned |
 
 Known limitations are listed in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
@@ -104,7 +104,13 @@ not root, declined).
 ## Build it
 
 You need an Arch or Arch-based host. The build only writes to `build/`, `out/`,
-`bin/` and `repo/` inside this repository.
+`bin/` and `repo/` inside this repository. The kernel lives in its own
+repository, [kiln-kernel](https://github.com/kilnlinux/kiln-kernel), as a
+submodule, so clone with:
+
+```sh
+git clone --recursive https://github.com/kilnlinux/Kiln-Linux.git
+```
 
 ```sh
 make doctor          # check for go, archiso, qemu, edk2-ovmf, rsvg-convert
@@ -115,8 +121,22 @@ make run             # boot the ISO in QEMU/KVM (UEFI, disposable 32 GB disk)
 make run-disk        # boot whatever the installer put on that disk
 ```
 
-To refresh the `linux-kiln` kernel from Arch's kernel package:
-`scripts/sync-linux-kiln.sh`.
+### Updates for users: the `[kiln]` repository
+
+Kiln's own packages (the kernel, `distroctl`, Kiln Hub, Kiln Welcome, the
+installer) reach installed systems through a signed pacman repository hosted on
+this repository's GitHub releases. Users get them with every normal
+`pacman -Syu` or from Kiln Hub, and a daily notification tells them when
+updates are waiting. Nothing installs itself unattended.
+
+```sh
+make keygen          # once: create the signing key (asks for a passphrase); back it up
+sudo make packages   # build
+make publish         # sign packages and database, upload to the [kiln] repository
+```
+
+The private key never leaves your machine. To update the kernel, see
+[kiln-kernel](https://github.com/kilnlinux/kiln-kernel#maintaining-it).
 
 ## Change the name or colours
 
@@ -133,7 +153,7 @@ branding/    logo, wallpapers, Plasma and login screen themes, branding.env
 cmd/         distroctl
 internal/    module planner, kernels, apps, system helpers (Go)
 modules/     module definitions (TOML)
-packages/    PKGBUILDs: kiln-apps, calamares, linux-kiln
+packages/    PKGBUILDs: kiln-apps, kiln-keyring, calamares; linux-kiln (submodule)
 scripts/     build helpers
 ```
 

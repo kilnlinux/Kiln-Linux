@@ -1,0 +1,16 @@
+# Public key that signs Kiln's packages, for pacman's keyring. The files come
+# from scripts/repo-key.sh; build-packages.sh skips this package until they exist.
+pkgname=kiln-keyring
+pkgver=1
+pkgrel=1
+pkgdesc="Kiln Linux package signing key"
+arch=('any')
+url="https://github.com/kilnlinux/Kiln-Linux"
+license=('MIT')
+install=kiln-keyring.install
+source=('kiln.gpg' 'kiln-trusted' 'kiln-revoked')
+sha256sums=('SKIP' 'SKIP' 'SKIP')
+
+package() {
+  install -Dm644 -t "$pkgdir/usr/share/pacman/keyrings" kiln.gpg kiln-trusted kiln-revoked
+}

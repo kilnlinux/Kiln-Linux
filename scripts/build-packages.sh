@@ -29,7 +29,8 @@ trap 'umount "$chroot" 2>/dev/null || true' EXIT
 arch-chroot "$chroot" pacman -Syu --noconfirm
 
 # ONLY=name builds just that package (linux-kiln takes an hour or more).
-# shortcut: unsigned local repo, fine for local ISO builds; sign before publishing a repo.
+# The local repo is unsigned: it only feeds ISO builds. `make publish` signs
+# packages and the database before anything reaches users.
 # Rebuilt from scratch after every package, so an interrupted run never leaves
 # the database describing files that have since been replaced (--new would also
 # keep a stale checksum for a package rebuilt at the same version).
@@ -40,6 +41,10 @@ update_db() {
 
 for dir in packages/${ONLY:-*}/; do
     name=$(basename "$dir")
+    if [[ $name == kiln-keyring && ! -s $dir/kiln.gpg ]]; then
+        echo "==> kiln-keyring: no signing key yet (make keygen), skipping"
+        continue
+    fi
     # Skip a versioned package whose file is already in the repo; kiln-apps
     # builds from this repo's source, so it is always rebuilt.
     if [[ $name != kiln-apps ]]; then
@@ -54,7 +59,10 @@ for dir in packages/${ONLY:-*}/; do
     rm -rf "$chroot/home/builder/$name"
     cp -r "$dir" "$chroot/home/builder/$name"
     # First-party packages build from this repository's source.
-    [[ $name == kiln-apps ]] && cp -r apps "$chroot/home/builder/$name/apps"
+    if [[ $name == kiln-apps ]]; then
+        mkdir "$chroot/home/builder/$name/kiln"
+        cp -r apps cmd internal modules go.mod go.sum apps.toml "$chroot/home/builder/$name/kiln/"
+    fi
     arch-chroot "$chroot" chown -R builder: "/home/builder/$name"
     # Signing keys shipped with the PKGBUILD (Arch's keys/pgp layout) verify sources.
     if [[ -d $dir/keys/pgp ]]; then

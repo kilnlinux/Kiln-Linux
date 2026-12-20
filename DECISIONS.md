@@ -88,6 +88,22 @@
   The laptop module only held power-profiles-daemon, so it was removed. Not
   built: power limits, I/O scheduler, refresh-rate or indexing tweaks; they
   vary per machine and are hard to make reliable.
+- **Signed [kiln] repository on GitHub Releases (2026-12-20)**: Kiln's packages
+  reach users through a pacman repository served from the `repo` release of
+  kilnlinux/Kiln-Linux (DISTRO_REPO_URL). Free, no server; files under 2 GB,
+  no ':' in names. Packages and database are signed locally with a key that
+  never enters git or CI; kiln-keyring ships the public half. ISOs only get
+  [kiln] when kiln-keyring is built and the repo answers, since an unreachable
+  repo breaks every -Syu. Key has no expiry (an expired key would break all
+  users' updates); compromise is handled by revocation.
+- **distroctl and definitions ship in kiln-apps (2026-12-20)**: they were copied
+  into the ISO, so installed systems could never update them.
+- **Update notifications, not unattended updates (2026-12-20)**: a daily user
+  timer runs checkupdates and notifies, with a button to Kiln Hub. Unattended
+  -Syu on Arch can leave a half-upgraded system and hides steps that need the
+  user (reboots, .pacnew files).
+- **linux-kiln in its own repository (2026-12-20)**: kilnlinux/kiln-kernel,
+  included here as the packages/linux-kiln submodule.
 - **License: MIT**, copied from the sibling KilnLinuxArch project (same contributors).
 - **One Go dependency: BurntSushi/toml** (stdlib has no TOML; spec requires TOML).
 - **Installer: Calamares 3.4.2, built from the AUR PKGBUILD** (`packages/calamares`,

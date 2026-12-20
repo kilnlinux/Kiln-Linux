@@ -1,2 +1,3 @@
 
-- linux-kiln is only offered when a `[kiln]` repository is in pacman.conf. None is hosted yet, so on the ISO and installed systems Kiln Hub and `distroctl kernel list` hide it, and `kernel install linux-kiln` refuses. It is still installed by the ISO build when the local repo has it.
+- The `[kiln]` repository is not published yet (needs `make keygen` and `make publish`). Until it is, ISOs ship without it, Kiln's packages get no updates on installed systems, and Kiln Hub hides linux-kiln.
+- Publishing replaces the database with `gh release upload --clobber`, which deletes before uploading: a `pacman -Sy` in that second fails and works on retry.

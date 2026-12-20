@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Tells the user when updates are waiting; installs nothing. Run daily by
+# kiln-update-notify.timer (systemd user unit). Updating stays a user action:
+# on Arch an unattended -Syu can leave a half-upgraded system, and some
+# upgrades need a reboot or a manual step that must not happen unseen.
+set -uo pipefail
+[[ -e /run/archiso ]] && exit 0   # live system: nothing to update
+
+# checkupdates syncs a private copy of the databases: no root, no partial upgrade.
+# Exit 0 = updates listed, 2 = none, anything else = error (offline, mirror down).
+list=$(checkupdates 2>/dev/null)
+case $? in
+    0) ;;
+    2) exit 0 ;;
+    *) echo "kiln-update-notify: checkupdates failed; trying again next time" >&2; exit 0 ;;
+esac
+n=$(grep -c . <<<"$list")
+kernel=$(grep -E '^linux(-[a-z]+)? ' <<<"$list" | cut -d' ' -f1 | paste -sd, -)
+
+body="$n package$([[ $n == 1 ]] || echo s) can be updated."
+[[ -n $kernel ]] && body+=" Includes a kernel update ($kernel): restart afterwards."
+action=$(notify-send --app-name="Kiln Hub" --icon=kiln --action=open="Open Kiln Hub" \
+    "Updates available" "$body")
+[[ $action == open ]] && exec kiln-hub --tab updates
+exit 0

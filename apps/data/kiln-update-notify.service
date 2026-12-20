@@ -1,0 +1,8 @@
+[Unit]
+Description=Check for Kiln Linux updates and notify
+After=graphical-session.target
+ConditionPathExists=!/run/archiso
+
+[Service]
+Type=exec
+ExecStart=/usr/lib/kiln/kiln-update-notify

@@ -33,7 +33,7 @@ passwd -l root
 
 # The keyring lived on tmpfs on the live medium.
 pacman-key --init
-pacman-key --populate archlinux
+pacman-key --populate   # every keyring installed: archlinux and kiln
 
 # Calamares writes the chosen layout for X11; Plasma reads kxkbrc. /etc/xdg is the
 # system default every new user inherits until they change it in System Settings.
