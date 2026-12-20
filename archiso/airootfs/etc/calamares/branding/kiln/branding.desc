@@ -13,8 +13,8 @@ strings:
     shortProductName: "@DISTRO_NAME@"
     version: rolling
     shortVersion: rolling
-    versionedName: "@DISTRO_NAME@"
-    shortVersionedName: "@DISTRO_NAME@"
+    versionedName: "@DISTRO_NAME@ @DISTRO_CODENAME@"
+    shortVersionedName: "@DISTRO_NAME@ @DISTRO_CODENAME@"
     bootloaderEntryName: "@DISTRO_NAME@"
     productUrl: "@DISTRO_HOME_URL@"
     supportUrl: "@DISTRO_BUG_URL@"

@@ -28,6 +28,7 @@ sed -i "/^\[core\]/i [kiln]\nSigLevel = Optional TrustAll\nServer = file://$PWD/
 h=${DISTRO_ACCENT#\#}; accent_rgb="$((16#${h:0:2})),$((16#${h:2:2})),$((16#${h:4:2}))"
 grep -rlE '@(DISTRO_[A-Z_]+|ACCENT|BG|FG)(_HEX|_RGB)?@' "$stage" | xargs -r sed -i \
   -e "s|@DISTRO_NAME@|${DISTRO_PRETTY_NAME}|g" -e "s|@DISTRO_ID@|${DISTRO_ID}|g" \
+  -e "s|@DISTRO_CODENAME@|${DISTRO_CODENAME}|g" \
   -e "s|@DISTRO_HOME_URL@|${DISTRO_HOME_URL}|g" -e "s|@DISTRO_BUG_URL@|${DISTRO_BUG_URL}|g" \
   -e "s|@ACCENT@|${DISTRO_ACCENT}|g" -e "s|@ACCENT_HEX@|${DISTRO_ACCENT#\#}|g" -e "s|@ACCENT_RGB@|${accent_rgb}|g" \
   -e "s|@BG@|${DISTRO_BG}|g" -e "s|@BG_HEX@|${DISTRO_BG#\#}|g" \
@@ -43,9 +44,11 @@ install -m644 apps.toml "$root/usr/share/${DISTRO_ID}/apps.toml"
 # Applied by airootfs/etc/pacman.d/hooks/os-release.hook (filesystem owns /usr/lib/os-release).
 cat > "$root/usr/share/${DISTRO_ID}/os-release" <<OS
 NAME="${DISTRO_PRETTY_NAME}"
-PRETTY_NAME="${DISTRO_PRETTY_NAME}"
+PRETTY_NAME="${DISTRO_PRETTY_NAME} (${DISTRO_CODENAME})"
 ID=${DISTRO_ID}
 ID_LIKE=arch
+VERSION="${DISTRO_CODENAME}"
+VERSION_CODENAME=${DISTRO_CODENAME,,}
 BUILD_ID=rolling
 ANSI_COLOR="38;2;${accent_rgb//,/;}"
 HOME_URL="${DISTRO_HOME_URL}"
