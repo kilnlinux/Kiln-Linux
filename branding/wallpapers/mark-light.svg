@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2160" viewBox="0 0 3840 2160"><defs><filter id="grain" x="0" y="0" width="100%" height="100%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="17" stitchTiles="stitch"/>
+  <feColorMatrix type="saturate" values="0"/>
+</filter><mask id="m"><rect width="128" height="128" fill="#fff"/>
+  <g transform="rotate(-14 64 64)" fill="#000"><rect x="-20" y="54" width="170" height="9"/><rect x="-20" y="80" width="170" height="9"/></g>
+</mask></defs><rect width="3840" height="2160" fill="#ededed"/><g transform="translate(2050 520) scale(17)"><path d="M64 8 L120 116 H8 Z" fill="#1a1a1a" mask="url(#m)"/></g><rect width="3840" height="2160" filter="url(#grain)" opacity="0.05"/></svg>
