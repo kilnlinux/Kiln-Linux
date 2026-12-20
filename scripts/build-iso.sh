@@ -13,6 +13,14 @@ rm -rf "$stage" build/work
 mkdir -p build out
 cp -a archiso "$stage"
 cp branding/branding.env "$stage/"
+# linux-kiln takes an hour or more to build (sudo make packages ONLY=linux-kiln).
+# Without it the ISO ships the stock kernel only: drop it from the package list
+# and from the installer's copy list.
+if ! tar -tzf repo/x86_64/kiln.db.tar.gz | grep -q '^linux-kiln-[0-9]'; then
+    echo "build-iso: linux-kiln not in repo/, building with the stock kernel only" >&2
+    sed -i '/^linux-kiln$/d' "$stage/packages.x86_64"
+    sed -i '/vmlinuz-linux-kiln"$/,+2d' "$stage/airootfs/etc/calamares/modules/unpackfs.conf"
+fi
 # Local repo with our own packages (calamares). Build-time only: the ISO's
 # /etc/pacman.conf comes from the pacman package, not from this file.
 sed -i "/^\[core\]/i [kiln]\nSigLevel = Optional TrustAll\nServer = file://$PWD/repo/x86_64\n" "$stage/pacman.conf"
