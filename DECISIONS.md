@@ -94,7 +94,11 @@
 - **Btrfs default, ext4 offered.** Subvolumes @, @home, @cache, @log (Calamares
   defaults; snapper-friendly). Swap: none or file; zram-generator always.
 - **Root locked on install** (releng ships empty root password); wheel + sudo.
-- **No installer location lookup or log upload**: geoip off, no upload server.
+- **Installer location lookup on, no log upload**: the locale page pre-selects
+  time zone (and from it language and keyboard) through one request to
+  geoip.kde.org, as other Calamares distros do; offline it falls back to
+  Europe/London. Nothing is stored or uploaded; no log upload server. (2026-12-20:
+  was off; turned on at the owner's request.)
   The only request is the welcome page's internet check (archlinux.org).
 - **Extra desktops at install time (2026-12-20)**: Calamares netinstall page
   offers GNOME, Xfce, Cinnamon, MATE, LXQt, Budgie, COSMIC, Hyprland, Sway on
