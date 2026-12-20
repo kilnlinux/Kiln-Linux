@@ -1,0 +1,10 @@
+[Module]
+id = "flatpak"
+name = "Flatpak"
+description = "Flatpak runtime for sandboxed applications"
+
+[Packages]
+required = ["flatpak"]
+
+[Validation]
+paths = ["/usr/bin/flatpak"]

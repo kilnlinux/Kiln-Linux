@@ -1,0 +1,10 @@
+[Module]
+id = "podman"
+name = "Podman"
+description = "Daemonless rootless containers"
+
+[Packages]
+required = ["podman"]
+
+[Validation]
+paths = ["/usr/bin/podman"]

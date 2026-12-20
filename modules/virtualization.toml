@@ -1,0 +1,13 @@
+[Module]
+id = "virtualization"
+name = "Virtualization"
+description = "QEMU/KVM with libvirt and virt-manager"
+
+[Packages]
+required = ["qemu-desktop", "libvirt", "virt-manager", "dnsmasq"]
+
+[Services]
+enable = ["libvirtd.socket"]
+
+[Validation]
+paths = ["/usr/bin/virsh"]

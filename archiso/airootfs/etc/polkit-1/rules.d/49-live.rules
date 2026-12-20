@@ -1,0 +1,7 @@
+// Live medium only (removed by the installer): the live user has no password,
+// so let it authorize Kiln Hub and other admin actions without a prompt.
+polkit.addRule(function (action, subject) {
+    if (subject.user == "live") {
+        return polkit.Result.YES;
+    }
+});

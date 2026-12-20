@@ -1,0 +1,49 @@
+# Progress
+
+## Done (2026-12-20)
+- archiso profile: KDE Plasma 6 Wayland (SDDM autologin), Konsole, Dolphin, Kate,
+  Firefox, PipeWire, NetworkManager, Mesa/Vulkan. (Hyprland + Quickshell dropped
+  2026-12-20.)
+- `distroctl`: info, module list/show/status/enable/disable, --dry-run, --json, --yes.
+- 10 module definitions; package names checked against Arch repos on 2026-12-20.
+- Build: `make build test iso run`.
+
+## Verified
+- `go vet`, `go test` pass (planner: dep order, conflicts both ways, ownership,
+  protected packages, refusal when depended on, cycle and typo detection,
+  shipped definitions load).
+- distroctl dry-runs against a real pacman database (CachyOS host).
+- profiledef.sh sources; placeholder rendering produces no leftover @TOKENS@.
+
+## Installer (2026-12-20, not yet built)
+- Calamares from local repo; offline unpackfs install; Btrfs/ext4; LUKS; GRUB
+  (UEFI, BIOS fallback); os-prober for dual boot; SDDM login; zram.
+- Install test procedure: `make run`, run installer on the virtio disk, then
+  `make run-disk`. Check: SDDM login, Plasma starts, keyboard layout applied, `sudo` works,
+  `passwd -S root` shows L, no `live` user, `pacman -Syu` works (keyring).
+
+## Apps (2026-12-20)
+- distroctl `app`, `kernel`, `update` commands; unit tests for kernel mapping and
+  removal rules, app list loading.
+- kiln-welcome and kiln-hub compile against Qt 6.12; loaded offscreen with real
+  distroctl data and screenshotted (default Qt style; Plasma will use Breeze).
+- Not verified: pkexec/polkit flow, kernel install + GRUB regeneration,
+  package build in the chroot.
+- Missing vs CachyOS: background update notifier (cachy-update), Arch news
+  before updating, AUR.
+
+## Not verified
+- Plasma ISO build and boot.
+- Real (non-dry-run) module enable/disable.
+
+## Known issues / limits
+- A package shared by two modules stays installed after both are disabled
+  (see `shortcut:` in internal/modules). Safe direction.
+- Disk estimate excludes dependencies.
+- gaming module needs [multilib]; failure is reported, not fixed.
+- No Polkit backend yet: changes need sudo.
+
+## Next
+1. `sudo make packages && sudo make iso`, install in VM, fix what breaks.
+2. Phase 2 installer decision (see DECISIONS.md), Limine + Btrfs + snapper defaults.
+3. `distroctl update` (preview, snapshot, -Syu, kernel/initramfs check).

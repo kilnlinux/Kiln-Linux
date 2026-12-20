@@ -1,0 +1,36 @@
+---
+componentName: kiln
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 900px,600px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+
+strings:
+    productName: "@DISTRO_NAME@"
+    shortProductName: "@DISTRO_NAME@"
+    version: rolling
+    shortVersion: rolling
+    versionedName: "@DISTRO_NAME@"
+    shortVersionedName: "@DISTRO_NAME@"
+    bootloaderEntryName: "@DISTRO_NAME@"
+    productUrl: "@DISTRO_HOME_URL@"
+    supportUrl: "@DISTRO_BUG_URL@"
+    knownIssuesUrl: "@DISTRO_BUG_URL@"
+
+images:
+    productIcon: "icon.svg"
+    productLogo: "mark-light.svg"     # sidebar, on the dark background
+    productWelcome: "mark.svg"        # welcome page, on the light window
+
+style:
+    SidebarBackground: "@BG@"
+    SidebarText: "@FG@"
+    SidebarTextCurrent: "@FG@"
+    SidebarBackgroundCurrent: "@ACCENT@"
+
+slideshow: "show.qml"
+slideshowAPI: 2
+# No uploadServer: install logs are never sent anywhere.

@@ -1,0 +1,14 @@
+[Module]
+id = "bluetooth"
+name = "Bluetooth"
+description = "Bluetooth stack and command-line tools"
+
+[Packages]
+required = ["bluez", "bluez-utils"]
+optional = ["bluedevil"]
+
+[Services]
+enable = ["bluetooth.service"]
+
+[Validation]
+paths = ["/usr/bin/bluetoothctl"]

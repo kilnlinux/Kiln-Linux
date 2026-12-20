@@ -1,0 +1,16 @@
+[Module]
+id = "docker"
+name = "Docker"
+description = "Docker engine (rootful daemon)"
+
+[Packages]
+required = ["docker"]
+
+[Services]
+enable = ["docker.socket"]
+
+[Conflicts]
+modules = ["podman"]
+
+[Validation]
+paths = ["/usr/bin/docker"]

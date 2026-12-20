@@ -1,0 +1,11 @@
+[Module]
+id = "development"
+name = "Development"
+description = "Compilers, build tools and git"
+
+[Packages]
+required = ["base-devel", "git"]
+optional = ["go", "python", "cmake", "rustup"]
+
+[Validation]
+paths = ["/usr/bin/git", "/usr/bin/make"]

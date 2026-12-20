@@ -1,0 +1,14 @@
+[Module]
+id = "printing"
+name = "Printing"
+description = "Printer discovery and management (CUPS)"
+
+[Packages]
+required = ["cups"]
+optional = ["print-manager", "cups-pdf"]
+
+[Services]
+enable = ["cups.socket"]
+
+[Validation]
+paths = ["/usr/bin/lpstat"]

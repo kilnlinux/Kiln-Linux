@@ -1,0 +1,11 @@
+[Module]
+id = "scanning"
+name = "Scanning"
+description = "Scanner drivers (SANE) and a scanning app"
+
+[Packages]
+required = ["sane"]
+optional = ["simple-scan"]
+
+[Validation]
+paths = ["/usr/bin/scanimage"]

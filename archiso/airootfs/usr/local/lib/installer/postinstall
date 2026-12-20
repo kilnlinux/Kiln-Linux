@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# Runs inside the target (chroot) after Calamares copied the live root.
+# Removes everything that only makes sense on the live medium.
+set -euo pipefail
+log() { echo "postinstall: $*"; }
+
+# Live session: autologin, passwordless live user, installer launcher.
+rm -f /etc/sddm.conf.d/zz-live-autologin.conf \
+      /etc/sudoers.d/10-live \
+      /usr/lib/sysusers.d/live.conf /usr/lib/tmpfiles.d/live.conf \
+      /etc/polkit-1/rules.d/49-live.rules \
+      /usr/share/applications/install-system.desktop
+
+# archiso/releng live-medium configuration.
+rm -f /etc/mkinitcpio.conf.d/archiso.conf \
+      /etc/systemd/system/etc-pacman.d-gnupg.mount \
+      /etc/systemd/system/{choose-mirror,pacman-init,livecd-talk,livecd-alsa-unmuter}.service \
+      /etc/systemd/journald.conf.d/volatile-storage.conf \
+      /etc/systemd/logind.conf.d/do-not-suspend.conf \
+      /etc/systemd/resolved.conf.d/archiso.conf \
+      /etc/ssh/sshd_config.d/10-archiso.conf \
+      /etc/systemd/system-generators/systemd-gpt-auto-generator \
+      /etc/systemd/system/multi-user.target.wants/{hv_fcopy_daemon,hv_kvp_daemon,hv_vss_daemon,vmtoolsd,vboxservice,vmware-vmblock-fuse}.service \
+      /etc/motd \
+      /root/.automated_script.sh /root/.zlogin \
+      /usr/local/bin/{choose-mirror,Installation_guide,livecd-sound}
+rm -rf /etc/systemd/system/cloud-init.target.wants /root/.gnupg /usr/local/share/livecd-sound
+# Drop enablement symlinks whose unit was removed above.
+find /etc/systemd/system -xtype l -print -delete
+
+# releng ships root with an empty password. Lock it: the installed system uses sudo via wheel.
+passwd -l root
+
+# The keyring lived on tmpfs on the live medium.
+pacman-key --init
+pacman-key --populate archlinux
+
+# Calamares writes the chosen layout for X11; Plasma reads kxkbrc. /etc/xdg is the
+# system default every new user inherits until they change it in System Settings.
+kbd=/etc/X11/xorg.conf.d/00-keyboard.conf
+if [[ -f $kbd ]]; then
+    layout=$(sed -n 's/.*"XkbLayout"[[:space:]]*"\([^"]*\)".*/\1/p' "$kbd")
+    variant=$(sed -n 's/.*"XkbVariant"[[:space:]]*"\([^"]*\)".*/\1/p' "$kbd")
+    if [[ -n $layout ]]; then
+        printf '[Layout]\nLayoutList=%s\nVariantList=%s\nUse=true\n' "$layout" "$variant" > /etc/xdg/kxkbrc
+    fi
+fi
+
+# linux-kiln is built for x86-64-v3; on older CPUs it would not boot. glibc
+# reports what this CPU supports. Kept: make it GRUB's default entry.
+if pacman -Qq linux-kiln &>/dev/null; then
+    if /usr/lib/ld-linux-x86-64.so.2 --help | grep -q 'x86-64-v3 (supported'; then
+        echo 'GRUB_TOP_LEVEL="/boot/vmlinuz-linux-kiln"' >> /etc/default/grub
+    else
+        log "CPU lacks x86-64-v3: removing linux-kiln, keeping linux"
+        pacman -Rns --noconfirm linux-kiln
+        rm -f /boot/vmlinuz-linux-kiln
+    fi
+fi
+
+# Live-only packages. One at a time so a package still required elsewhere is kept, not fatal.
+for p in calamares mkinitcpio-archiso archinstall clonezilla cloud-init open-vm-tools \
+         virtualbox-guest-utils-nox hyperv qemu-guest-agent livecd-sounds; do
+    if pacman -Qq "$p" &>/dev/null; then
+        pacman -Rns --noconfirm "$p" || log "kept $p (required by another package)"
+    fi
+done
+rm -rf /etc/calamares
+
+rm -rf /usr/local/lib/installer
+log done

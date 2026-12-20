@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Build packages/*/PKGBUILD in a disposable Arch chroot (build/chroot) as an
+# unprivileged user, then publish them to the local repo repo/x86_64/kiln.db.
+# The host gets no packages installed. Needs root (pacstrap, arch-chroot).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+[[ $EUID -eq 0 ]] || { echo "build-packages: run as root (sudo make packages)" >&2; exit 1; }
+chroot=build/chroot
+repo=repo/x86_64
+mkdir -p build "$repo"
+
+# A chroot whose files lost root ownership (an earlier build-iso.sh chowned it)
+# has a broken sudo; start over.
+if [[ -f $chroot/.ready && $(stat -c %u "$chroot/usr/bin/sudo") != 0 ]]; then
+    echo "build-packages: chroot ownership is broken, recreating it"
+    rm -f "$chroot/.ready"
+fi
+if [[ ! -f $chroot/.ready ]]; then
+    rm -rf "$chroot"; mkdir -p "$chroot"
+    pacstrap -C archiso/pacman.conf "$chroot" base-devel
+    arch-chroot "$chroot" useradd -m builder
+    echo 'builder ALL=(root) NOPASSWD: /usr/bin/pacman' > "$chroot/etc/sudoers.d/builder"
+    touch "$chroot/.ready"
+fi
+# pacman's free-space check needs the root to be a mountpoint; a plain directory
+# fails with "could not determine cachedir mount point".
+mountpoint -q "$chroot" || mount --bind "$chroot" "$chroot"
+trap 'umount "$chroot" 2>/dev/null || true' EXIT
+arch-chroot "$chroot" pacman -Syu --noconfirm
+
+# ONLY=name builds just that package (linux-kiln takes an hour or more).
+for dir in packages/${ONLY:-*}/; do
+    name=$(basename "$dir")
+    # Skip a versioned package whose file is already in the repo; kiln-apps
+    # builds from this repo's source, so it is always rebuilt.
+    if [[ $name != kiln-apps ]]; then
+        # shellcheck disable=SC1091
+        ver=$(source "$dir/PKGBUILD" && echo "$pkgname-$pkgver-$pkgrel")
+        if compgen -G "$repo/$ver-*.pkg.tar.zst" >/dev/null; then
+            echo "==> $name: $ver already built, skipping"
+            continue
+        fi
+    fi
+    echo "==> building $name"
+    rm -rf "$chroot/home/builder/$name"
+    cp -r "$dir" "$chroot/home/builder/$name"
+    # First-party packages build from this repository's source.
+    [[ $name == kiln-apps ]] && cp -r apps "$chroot/home/builder/$name/apps"
+    arch-chroot "$chroot" chown -R builder: "/home/builder/$name"
+    # Signing keys shipped with the PKGBUILD (Arch's keys/pgp layout) verify sources.
+    if [[ -d $dir/keys/pgp ]]; then
+        arch-chroot "$chroot" su builder -c "gpg --batch --import ~/$name/keys/pgp/*.asc"
+    fi
+    arch-chroot "$chroot" su builder -c "cd ~/$name && makepkg --syncdeps --noconfirm --cleanbuild --force" \
+        2>&1 | tee "build/$name.log"
+    cp "$chroot/home/builder/$name"/*.pkg.tar.zst "$repo/"
+done
+
+# shortcut: unsigned local repo, fine for local ISO builds; sign before publishing a repo.
+# Rebuild the database from scratch: --new would keep a stale entry (and
+# checksum) for a package rebuilt at the same version.
+rm -f "$repo"/kiln.{db,files}{,.tar.gz,.tar.gz.old}
+repo-add "$repo/kiln.db.tar.gz" "$repo"/*.pkg.tar.zst
+[[ -n ${SUDO_UID:-} ]] && chown -R "$SUDO_UID:$SUDO_GID" repo build/*.log

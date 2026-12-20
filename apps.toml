@@ -1,0 +1,198 @@
+# Curated apps offered by Kiln Hub. One entry per app; ids are what
+# `distroctl app install <id>` accepts. Packages must be in Arch core/extra.
+
+[[app]]
+id = "chromium"
+name = "Chromium"
+category = "Internet"
+description = "Open-source web browser"
+packages = ["chromium"]
+
+[[app]]
+id = "thunderbird"
+name = "Thunderbird"
+category = "Internet"
+description = "Email and calendar"
+packages = ["thunderbird"]
+
+[[app]]
+id = "qbittorrent"
+name = "qBittorrent"
+category = "Internet"
+description = "BitTorrent client"
+packages = ["qbittorrent"]
+
+[[app]]
+id = "tor-browser"
+name = "Tor Browser"
+category = "Internet"
+description = "Private browsing over Tor (launcher downloads the signed browser)"
+packages = ["torbrowser-launcher"]
+
+[[app]]
+id = "discord"
+name = "Discord"
+category = "Chat"
+description = "Voice and text chat (proprietary)"
+packages = ["discord"]
+
+[[app]]
+id = "telegram"
+name = "Telegram"
+category = "Chat"
+description = "Messaging"
+packages = ["telegram-desktop"]
+
+[[app]]
+id = "signal"
+name = "Signal"
+category = "Chat"
+description = "Encrypted messaging"
+packages = ["signal-desktop"]
+
+[[app]]
+id = "element"
+name = "Element"
+category = "Chat"
+description = "Matrix chat client"
+packages = ["element-desktop"]
+
+[[app]]
+id = "libreoffice"
+name = "LibreOffice"
+category = "Office"
+description = "Documents, spreadsheets, presentations"
+packages = ["libreoffice-fresh"]
+
+[[app]]
+id = "keepassxc"
+name = "KeePassXC"
+category = "Office"
+description = "Offline password manager"
+packages = ["keepassxc"]
+
+[[app]]
+id = "kcalc"
+name = "KCalc"
+category = "Office"
+description = "Calculator"
+packages = ["kcalc"]
+
+[[app]]
+id = "gimp"
+name = "GIMP"
+category = "Graphics"
+description = "Photo editing"
+packages = ["gimp"]
+
+[[app]]
+id = "krita"
+name = "Krita"
+category = "Graphics"
+description = "Digital painting"
+packages = ["krita"]
+
+[[app]]
+id = "inkscape"
+name = "Inkscape"
+category = "Graphics"
+description = "Vector graphics"
+packages = ["inkscape"]
+
+[[app]]
+id = "blender"
+name = "Blender"
+category = "Graphics"
+description = "3D modelling and rendering"
+packages = ["blender"]
+
+[[app]]
+id = "vlc"
+name = "VLC"
+category = "Media"
+description = "Plays almost any video or audio file"
+packages = ["vlc"]
+
+[[app]]
+id = "mpv"
+name = "mpv"
+category = "Media"
+description = "Minimal video player"
+packages = ["mpv"]
+
+[[app]]
+id = "haruna"
+name = "Haruna"
+category = "Media"
+description = "KDE video player (mpv based)"
+packages = ["haruna"]
+
+[[app]]
+id = "elisa"
+name = "Elisa"
+category = "Media"
+description = "KDE music player"
+packages = ["elisa"]
+
+[[app]]
+id = "obs"
+name = "OBS Studio"
+category = "Media"
+description = "Screen recording and streaming"
+packages = ["obs-studio"]
+
+[[app]]
+id = "kdenlive"
+name = "Kdenlive"
+category = "Media"
+description = "Video editor"
+packages = ["kdenlive"]
+
+[[app]]
+id = "audacity"
+name = "Audacity"
+category = "Media"
+description = "Audio editor"
+packages = ["audacity"]
+
+[[app]]
+id = "vscode"
+name = "Code - OSS"
+category = "Development"
+description = "Visual Studio Code, open-source build"
+packages = ["code"]
+
+[[app]]
+id = "neovim"
+name = "Neovim"
+category = "Development"
+description = "Terminal text editor"
+packages = ["neovim"]
+
+[[app]]
+id = "lutris"
+name = "Lutris"
+category = "Games"
+description = "Game launcher for Wine, emulators and stores"
+packages = ["lutris"]
+
+[[app]]
+id = "prismlauncher"
+name = "Prism Launcher"
+category = "Games"
+description = "Minecraft launcher"
+packages = ["prismlauncher"]
+
+[[app]]
+id = "kdeconnect"
+name = "KDE Connect"
+category = "Utilities"
+description = "Phone integration: files, notifications, clipboard"
+packages = ["kdeconnect"]
+
+[[app]]
+id = "filelight"
+name = "Filelight"
+category = "Utilities"
+description = "Shows what uses your disk space"
+packages = ["filelight"]

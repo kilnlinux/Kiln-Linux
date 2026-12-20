@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Kiln Welcome
+Comment=First steps with Kiln Linux
+Exec=kiln-welcome
+Icon=kiln
+Categories=System;
+X-KDE-autostart-phase=2

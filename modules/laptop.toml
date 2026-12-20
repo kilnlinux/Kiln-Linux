@@ -1,0 +1,13 @@
+[Module]
+id = "laptop"
+name = "Laptop power"
+description = "power-profiles-daemon for battery/performance switching"
+
+[Packages]
+required = ["power-profiles-daemon"]
+
+[Services]
+enable = ["power-profiles-daemon.service"]
+
+[Validation]
+paths = ["/usr/bin/powerprofilesctl"]

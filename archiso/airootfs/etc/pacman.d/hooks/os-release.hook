@@ -1,0 +1,14 @@
+# Kept on purpose (live and installed systems): `filesystem` owns /usr/lib/os-release
+# and would restore Arch's on every upgrade. airootfs is copied before pacstrap,
+# so the file cannot be shipped directly either.
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = filesystem
+
+[Action]
+Description = Installing distribution os-release...
+When = PostTransaction
+Depends = coreutils
+Exec = /usr/bin/install -m644 /usr/share/@DISTRO_ID@/os-release /usr/lib/os-release

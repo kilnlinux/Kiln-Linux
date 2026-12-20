@@ -1,0 +1,20 @@
+# Kiln Welcome and Kiln Hub. Source is ../../apps in this repository;
+# scripts/build-packages.sh copies it next to this file as apps/.
+pkgname=kiln-apps
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Kiln Linux welcome screen and hub (modules, apps, kernels, updates)"
+arch=('x86_64')
+url="https://kilnlinux.org"
+license=('MIT')
+depends=('qt6-base' 'qt6-declarative' 'polkit' 'pacman-contrib')
+makedepends=('cmake' 'ninja')
+
+build() {
+  cmake -S "$startdir/apps" -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

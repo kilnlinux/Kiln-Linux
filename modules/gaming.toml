@@ -1,0 +1,10 @@
+[Module]
+id = "gaming"
+name = "Gaming"
+description = "Steam, GameMode, MangoHud and Gamescope. Requires the [multilib] repository."
+
+[Packages]
+required = ["steam", "gamemode", "lib32-gamemode", "mangohud", "gamescope"]
+
+[Validation]
+paths = ["/usr/bin/steam", "/usr/bin/gamemoded"]

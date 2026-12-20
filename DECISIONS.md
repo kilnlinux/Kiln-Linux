@@ -1,0 +1,71 @@
+# Decisions
+
+- **Live ISO derived from archiso `releng`** (copied, not overlaid): keeps the
+  rescue toolset for recovery use; diff against `/usr/share/archiso/configs/releng`
+  when archiso updates.
+- **NetworkManager instead of releng's systemd-networkd + iwd**, so the live
+  session and installed system use one stack (`nmtui` now, GUI later).
+- **Live user via sysusers.d + tmpfiles.d**, not edited `/etc/passwd`/`group`:
+  overriding those files would clobber groups created by packages.
+- **sshd not enabled** on the live medium (releng enables it); `sudo systemctl start sshd` if needed.
+- **Desktop: KDE Plasma 6 (Wayland)**, by user decision 2026-12-20, replacing
+  Hyprland + Quickshell. Minimal set (plasma-desktop + plasma-nm/pa, powerdevil,
+  kscreen, KDE apps), not plasma-meta: no Discover (PackageKit on Arch is
+  discouraged). Accent from branding via /etc/xdg/kdeglobals.
+- **Login: SDDM on KWin Wayland** (`/etc/sddm.conf.d/10-wayland.conf`). Live
+  medium autologins `live` into Plasma; the installer deletes that file.
+  plasma-login-manager exists but is new; revisit.
+- **Default target graphical.target** (releng boots multi-user).
+- **Keyboard on installs**: postinstall turns Calamares' X11 layout into
+  /etc/xdg/kxkbrc (Plasma's system default).
+- **ISO boot stays systemd-boot (UEFI) + syslinux (BIOS)** as archiso ships.
+  Limine is for the installed system (Phase 2); archiso has no Limine bootmode.
+- **Branding by placeholder rendering** at ISO build (`@DISTRO_NAME@`, `@ACCENT@`, ...).
+  Source configs are templates; rendered copies live in `build/profile`.
+- **Planner is pure Go, side effects in `internal/system`**: GUI and CLI can
+  share it; it is unit-tested without root.
+- **Module package ownership** = packages absent before enable. Simpler and
+  safer than inferring from pacman's explicit/dependency reasons.
+- **GUI apps (CachyOS-style), 2026-12-20**: Kiln Welcome (first steps,
+  install button on the live medium, autostart a user can switch off) and Kiln
+  Hub (modules, curated apps, kernels, updates), by user decision: hub as one
+  app, welcome separate. Qt6/QML with one small C++ `Runner`; no business logic
+  in the GUI: reads run `distroctl --json`, changes run `pkexec distroctl --yes`.
+  Polkit action `org.kilnlinux.distroctl` (auth_admin_keep) limited to
+  /usr/bin/distroctl; distroctl refuses --modules-dir/--state/--apps under
+  pkexec so a caller cannot steer root. Curated app list instead of full repo
+  search (no AppStream dependency). Kernels: linux, linux-lts, linux-zen,
+  linux-hardened; removing the running or last kernel is refused; GRUB menu
+  regenerated after changes. Updates: checkupdates (no root, no partial upgrade).
+- **linux-kiln kernel, 2026-12-20**: Arch's official `linux` package plus a
+  generated diff (`scripts/sync-linux-kiln.sh`): Clang/LLVM with ThinLTO and
+  `-march=x86-64-v3`, no docs subpackage, no extra patches. Modelled on
+  CachyOS's default kernel minus what needs their profiles or patch set
+  (AutoFDO, Propeller, CONFIG_CACHY). Arch's config already has 1000 Hz, full
+  preemption, sched_ext and MGLRU, so no config tweaks beyond LTO. Ships on the
+  ISO beside `linux`; postinstall keeps it only if glibc reports x86-64-v3
+  support and then makes it GRUB's default (GRUB_TOP_LEVEL); `linux` stays as
+  the fallback entry. Cost: rebuild for every Arch kernel release, 1 h+ each.
+  No public repo yet, so `distroctl kernel install linux-kiln` works only where
+  the package is reachable.
+- **License: MIT**, copied from the sibling KilnLinuxArch project (same contributors).
+- **One Go dependency: BurntSushi/toml** (stdlib has no TOML; spec requires TOML).
+- **Installer: Calamares 3.4.2, built from the AUR PKGBUILD** (`packages/calamares`,
+  python added to depends) in a disposable chroot into a local repo
+  (`repo/x86_64/kiln.db`). Arch has no official Calamares package.
+- **Offline install via unpackfs**: copies the live squashfs, then kernel and
+  microcode from the ISO medium (mkarchiso empties /boot in the squashfs).
+  `/usr/local/lib/installer/postinstall` strips live-only files and packages.
+  Trade-off: the installed system carries the ISO's package set, minus the
+  live-only list; no network needed.
+- **Installed bootloader: GRUB, not Limine/systemd-boot.** Upstream Calamares
+  has no Limine support. Its systemd-boot path uses kernel-install, which Arch's
+  mkinitcpio pacman hooks don't drive, so entries would go stale after a kernel
+  update. GRUB reads kernels from /boot on the root fs (snapshotted together
+  with modules); luks1 because GRUB unlocks /boot. Revisit Limine later.
+- **Btrfs default, ext4 offered.** Subvolumes @, @home, @cache, @log (Calamares
+  defaults; snapper-friendly). Swap: none or file; zram-generator always.
+- **Root locked on install** (releng ships empty root password); wheel + sudo.
+- **No installer network calls**: geoip off, no log upload server.
+- **No linux-lts yet** on the ISO/installs (spec wants a fallback kernel): ~150 MB
+  and boot-menu work; next.

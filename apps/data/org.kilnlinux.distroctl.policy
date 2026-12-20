@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!-- Lets Kiln Hub run /usr/bin/distroctl as root after admin authentication.
+     distroctl validates its own arguments and refuses path overrides under pkexec. -->
+<policyconfig>
+  <action id="org.kilnlinux.distroctl">
+    <description>Change installed software, kernels or modules</description>
+    <message>Authentication is required to change system software</message>
+    <icon_name>kiln</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/distroctl</annotate>
+  </action>
+</policyconfig>
