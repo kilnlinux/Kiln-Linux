@@ -15,7 +15,7 @@ ApplicationWindow {
     // label, detail, program, args; shown only where `show` is true
     readonly property var actions: [
         { label: "Install Kiln", detail: "Put Kiln on this computer", program: "sudo", args: ["-E", "calamares"], show: runner.live },
-        { label: "Software & modules", detail: "Gaming, printing, development, apps", program: "kiln-hub", args: ["--tab", "software"], show: true },
+        { label: "Software & modules", detail: "Gaming, printing, development, apps", program: "kiln-hub", args: ["--tab", "apps"], show: true },
         { label: "Check for updates", detail: "Full system upgrade", program: "kiln-hub", args: ["--tab", "updates"], show: !runner.live },
         { label: "Kernels", detail: "Add a fallback kernel such as linux-lts", program: "kiln-hub", args: ["--tab", "kernels"], show: !runner.live },
         { label: "Displays", detail: "Resolution, refresh rate, scaling", program: "kcmshell6", args: ["kcm_kscreen"], show: true },

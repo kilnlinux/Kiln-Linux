@@ -66,6 +66,12 @@
   releases. Login screen fonts Sora and Instrument Sans are bundled (OFL, from
   the website's Fontsource packages; not in Arch); IBM Plex Mono comes from
   ttf-ibm-plex.
+- **Kiln Hub on Kirigami (2026-12-20)**: rewritten from plain Qt Quick
+  Controls to Kirigami (already on the ISO with qqc2-desktop-style), so it
+  looks and behaves like Plasma's own apps. Sidebar pages (Apps, Modules,
+  Kernels, Updates); apps get search and category filters; module switches
+  show the distroctl --dry-run plan (packages, size, services) before the
+  password prompt; updates are checked on start.
 - **License: MIT**, copied from the sibling KilnLinuxArch project (same contributors).
 - **One Go dependency: BurntSushi/toml** (stdlib has no TOML; spec requires TOML).
 - **Installer: Calamares 3.4.2, built from the AUR PKGBUILD** (`packages/calamares`,

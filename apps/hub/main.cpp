@@ -11,10 +11,14 @@ int main(int argc, char *argv[])
     app.setDesktopFileName(QStringLiteral("kiln-hub"));
     app.setWindowIcon(QIcon::fromTheme(QStringLiteral("kiln")));
 
-    // --tab software|kernels|updates opens that tab (the welcome app uses it).
-    const QStringList tabs{QStringLiteral("software"), QStringLiteral("kernels"), QStringLiteral("updates")};
+    // --tab apps|modules|kernels|updates opens that page (the welcome app uses it);
+    // "software" is the old name of the apps page.
+    const QStringList tabs{QStringLiteral("apps"), QStringLiteral("modules"), QStringLiteral("kernels"), QStringLiteral("updates")};
     const int i = app.arguments().indexOf(QStringLiteral("--tab"));
-    const int tab = i >= 0 && i + 1 < app.arguments().size() ? qMax(0, int(tabs.indexOf(app.arguments().at(i + 1)))) : 0;
+    QString name = i >= 0 && i + 1 < app.arguments().size() ? app.arguments().at(i + 1) : QString();
+    if (name == QStringLiteral("software"))
+        name = QStringLiteral("apps");
+    const int tab = qMax(0, int(tabs.indexOf(name)));
 
     Runner runner;
     QQmlApplicationEngine engine;

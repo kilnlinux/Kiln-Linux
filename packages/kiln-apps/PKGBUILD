@@ -2,12 +2,12 @@
 # scripts/build-packages.sh copies it next to this file as apps/.
 pkgname=kiln-apps
 pkgver=0.1.0
-pkgrel=1
+pkgrel=2
 pkgdesc="Kiln Linux welcome screen and hub (modules, apps, kernels, updates)"
 arch=('x86_64')
 url="https://kilnlinux.org"
 license=('MIT')
-depends=('qt6-base' 'qt6-declarative' 'polkit' 'pacman-contrib')
+depends=('qt6-base' 'qt6-declarative' 'kirigami' 'qqc2-desktop-style' 'polkit' 'pacman-contrib')
 makedepends=('cmake' 'ninja')
 
 build() {

@@ -45,6 +45,11 @@
   real login (password, session switch, power buttons untested).
 - Konsole scheme/profile and window border config installed; not yet seen running.
 
+## Kiln Hub redesign (2026-12-20)
+- Builds; the binary loads its QML with no errors. Every page and the module
+  plan dialog screenshotted with real distroctl JSON through a mock runner.
+  Real pkexec changes from the new UI untested.
+
 ## Not verified
 - Plasma ISO build and boot.
 - Real (non-dry-run) module enable/disable.
