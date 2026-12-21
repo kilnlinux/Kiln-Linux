@@ -60,6 +60,9 @@ for dir in packages/${ONLY:-*}/; do
     cp -r "$dir" "$chroot/home/builder/$name"
     # First-party packages build from this repository's source.
     if [[ $name == kiln-apps ]]; then
+        for m in apps/control-hub apps/Kiln-Welcome; do
+            [[ -f $m/CMakeLists.txt ]] || { echo "build-packages: $m is empty; run: git submodule update --init" >&2; exit 1; }
+        done
         mkdir "$chroot/home/builder/$name/kiln"
         cp -r apps cmd internal modules go.mod go.sum apps.toml "$chroot/home/builder/$name/kiln/"
     fi

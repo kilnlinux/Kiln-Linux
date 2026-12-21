@@ -104,13 +104,17 @@ not root, declined).
 ## Build it
 
 You need an Arch or Arch-based host. The build only writes to `build/`, `out/`,
-`bin/` and `repo/` inside this repository. The kernel lives in its own
-repository, [kiln-kernel](https://github.com/kilnlinux/kiln-kernel), as a
-submodule, so clone with:
+`bin/` and `repo/` inside this repository. The kernel and the two apps
+live in their own repositories, included here as submodules:
+[kiln-kernel](https://github.com/kilnlinux/kiln-kernel),
+[control-hub](https://github.com/kilnlinux/control-hub) (Kiln Hub) and
+[Kiln-Welcome](https://github.com/kilnlinux/Kiln-Welcome). Clone with:
 
 ```sh
 git clone --recursive https://github.com/kilnlinux/Kiln-Linux.git
 ```
+
+An existing clone gets them with `git submodule update --init`.
 
 ```sh
 make doctor          # check for go, archiso, qemu, edk2-ovmf, rsvg-convert
@@ -147,7 +151,7 @@ every file that needs them, from `os-release` to the installer.
 ## Repository layout
 
 ```
-apps/        Kiln Hub and Kiln Welcome (Qt 6, QML, Kirigami)
+apps/        Kiln Hub (control-hub) and Kiln Welcome (submodules), update notifier
 archiso/     live ISO profile, installer configuration
 branding/    logo, wallpapers, Plasma and login screen themes, branding.env
 cmd/         kilnctl

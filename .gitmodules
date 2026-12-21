@@ -2,3 +2,11 @@
 	path = packages/linux-kiln
 	url = https://github.com/kilnlinux/kiln-kernel.git
 	branch = main
+[submodule "apps/control-hub"]
+	path = apps/control-hub
+	url = https://github.com/kilnlinux/control-hub.git
+	branch = main
+[submodule "apps/Kiln-Welcome"]
+	path = apps/Kiln-Welcome
+	url = https://github.com/kilnlinux/Kiln-Welcome.git
+	branch = main

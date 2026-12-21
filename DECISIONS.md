@@ -132,6 +132,12 @@
 - **distroctl renamed kilnctl (2026-12-20)**: matches the website. No
   compatibility link: no released system has shipped distroctl yet.
   kiln-apps 0.3.0 replaces it; the polkit action is org.kilnlinux.kilnctl.
+- **Apps as submodules (2026-12-20)**: Kiln Hub and Kiln Welcome are built
+  from their own repositories (apps/control-hub, apps/Kiln-Welcome), as the
+  kernel already was, instead of from copies kept in sync by hand. Changing
+  an app: commit and push in its repository, then commit the new submodule
+  pointer here. Kiln-Linux keeps only what is distro-wide: the kilnctl polkit
+  policy and the update notifier.
 - **License: MIT**, copied from the sibling KilnLinuxArch project (same contributors).
 - **One Go dependency: BurntSushi/toml** (stdlib has no TOML; spec requires TOML).
 - **Installer: Calamares 3.4.2, built from the AUR PKGBUILD** (`packages/calamares`,

@@ -1,7 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Kiln Hub
-Comment=Modules, apps, kernels and updates
-Exec=kiln-hub
-Icon=kiln
-Categories=System;Settings;PackageManager;
