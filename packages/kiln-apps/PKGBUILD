@@ -4,7 +4,7 @@
 # copied into the ISO) so installed systems get updates from the [kiln] repo.
 pkgname=kiln-apps
 pkgver=0.3.0
-pkgrel=2
+pkgrel=3
 pkgdesc="Kiln Linux tools: kilnctl, Kiln Hub, Kiln Welcome, update notifier"
 arch=('x86_64')
 url="https://github.com/kilnlinux/Kiln-Linux"
