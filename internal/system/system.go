@@ -1,4 +1,4 @@
-// Package system wraps the host tools distroctl drives (pacman, systemctl) and
+// Package system wraps the host tools kilnctl drives (pacman, systemctl) and
 // reads system facts from /proc. Nothing here builds shell strings: every call
 // is an argv, so package names cannot inject commands.
 package system

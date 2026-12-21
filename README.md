@@ -33,7 +33,7 @@ repositories, the same `pacman`, the same wiki.
   services start, before it asks for your password. Turn it off and only what the
   module added goes away. Packages you installed yourself are never touched.
 - **Kiln Hub.** One app for apps, modules, kernels and updates, built with KDE's
-  Kirigami so it feels like part of Plasma. Every action goes through `distroctl`,
+  Kirigami so it feels like part of Plasma. Every action goes through `kilnctl`,
   so the GUI and the command line always agree.
 - **A desktop that looks finished.** Plasma 6 on Wayland with Kiln's own colour
   scheme, login screen, window style, terminal colours and wallpapers, all from
@@ -43,7 +43,7 @@ repositories, the same `pacman`, the same wiki.
   does partial upgrades.
 - **Power profiles.** Power Saver, Balanced and Performance through
   power-profiles-daemon, switchable from Plasma's battery applet or with
-  `distroctl profile set`. Standard kernel interfaces, no hidden tuning.
+  `kilnctl profile set`. Standard kernel interfaces, no hidden tuning.
 - **No telemetry.** Nothing phones home. The installer makes one request to KDE's
   GeoIP service to suggest your time zone, and you can turn that off.
 
@@ -54,10 +54,10 @@ Honest status, updated with every change. Details are in [PROGRESS.md](PROGRESS.
 | | Status |
 |---|---|
 | Live ISO (Plasma 6, Wayland) | ✅ Builds and boots in QEMU |
-| `distroctl` CLI and module planner | ✅ Unit-tested; dry runs checked against a real pacman database |
+| `kilnctl` CLI and module planner | ✅ Unit-tested; dry runs checked against a real pacman database |
 | Kiln Hub, Kiln Welcome | ✅ Run on the live ISO |
 | Mars theme: colours, login screen, wallpapers | ✅ Seen on the live ISO |
-| Power profiles (`distroctl profile`) | 🚧 Tested on a dev machine, not yet on the ISO |
+| Power profiles (`kilnctl profile`) | 🚧 Tested on a dev machine, not yet on the ISO |
 | Graphical installer (Calamares) | 🚧 Starts; a full install to disk has not finished yet |
 | Extra desktops in the installer (GNOME, Xfce, COSMIC, Hyprland, …) | 🚧 Untested |
 | `linux-kiln` performance kernel | 🚧 Optional; needs the Kiln repository |
@@ -84,17 +84,17 @@ A module is a small TOML file in [`modules/`](modules). The planner resolves the
 dependencies between modules, refuses conflicts, and keeps track of which packages
 each module owns.
 
-## distroctl
+## kilnctl
 
 ```console
-$ distroctl --dry-run module enable gaming   # preview: packages, size, services
-$ sudo distroctl module enable gaming
-$ distroctl module list
-$ distroctl app install obs                  # curated apps
-$ distroctl kernel install linux-lts         # add a fallback kernel
-$ distroctl update check
-$ distroctl profile list                     # powersave, balanced, performance
-$ distroctl profile set performance          # no root needed
+$ kilnctl --dry-run module enable gaming   # preview: packages, size, services
+$ sudo kilnctl module enable gaming
+$ kilnctl module list
+$ kilnctl app install obs                  # curated apps
+$ kilnctl kernel install linux-lts         # add a fallback kernel
+$ kilnctl update check
+$ kilnctl profile list                     # powersave, balanced, performance
+$ kilnctl profile set performance          # no root needed
 ```
 
 `--json` gives machine-readable output, `--yes` skips the confirmation prompt.
@@ -114,7 +114,7 @@ git clone --recursive https://github.com/kilnlinux/Kiln-Linux.git
 
 ```sh
 make doctor          # check for go, archiso, qemu, edk2-ovmf, rsvg-convert
-make build test      # build distroctl and run the unit tests
+make build test      # build kilnctl and run the unit tests
 sudo make packages   # build packages/* in a clean chroot into repo/ (ONLY=name for one)
 sudo make iso        # out/kiln-YYYY.MM.DD-x86_64.iso and SHA256SUMS
 make run             # boot the ISO in QEMU/KVM (UEFI, disposable 32 GB disk)
@@ -123,7 +123,7 @@ make run-disk        # boot whatever the installer put on that disk
 
 ### Updates for users: the `[kiln]` repository
 
-Kiln's own packages (the kernel, `distroctl`, Kiln Hub, Kiln Welcome, the
+Kiln's own packages (the kernel, `kilnctl`, Kiln Hub, Kiln Welcome, the
 installer) reach installed systems through a signed pacman repository hosted on
 this repository's GitHub releases. Users get them with every normal
 `pacman -Syu` or from Kiln Hub, and a daily notification tells them when
@@ -150,7 +150,7 @@ every file that needs them, from `os-release` to the installer.
 apps/        Kiln Hub and Kiln Welcome (Qt 6, QML, Kirigami)
 archiso/     live ISO profile, installer configuration
 branding/    logo, wallpapers, Plasma and login screen themes, branding.env
-cmd/         distroctl
+cmd/         kilnctl
 internal/    module planner, kernels, apps, system helpers (Go)
 modules/     module definitions (TOML)
 packages/    PKGBUILDs: kiln-apps, kiln-keyring, calamares; linux-kiln (submodule)
@@ -165,7 +165,7 @@ Kiln is early, and bug reports from real hardware are the most useful thing
 right now. When you open an issue, include:
 
 - what you did and what happened
-- `distroctl info` output, or your CPU, GPU and whether you used a VM
+- `kilnctl info` output, or your CPU, GPU and whether you used a VM
 - for installer problems, `session.log` from `~/.cache/calamares/` (or `/root/.cache/calamares/`) on the live system
 
 Changes should keep the project maintainable by one person: small, tested, and

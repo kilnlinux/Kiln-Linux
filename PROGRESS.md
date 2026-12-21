@@ -4,7 +4,7 @@
 - archiso profile: KDE Plasma 6 Wayland (SDDM autologin), Konsole, Dolphin, Kate,
   Firefox, PipeWire, NetworkManager, Mesa/Vulkan. (Hyprland + Quickshell dropped
   2026-12-20.)
-- `distroctl`: info, module list/show/status/enable/disable, --dry-run, --json, --yes.
+- `kilnctl`: info, module list/show/status/enable/disable, --dry-run, --json, --yes.
 - 10 module definitions; package names checked against Arch repos on 2026-12-20.
 - Build: `make build test iso run`.
 
@@ -12,7 +12,7 @@
 - `go vet`, `go test` pass (planner: dep order, conflicts both ways, ownership,
   protected packages, refusal when depended on, cycle and typo detection,
   shipped definitions load).
-- distroctl dry-runs against a real pacman database (CachyOS host).
+- kilnctl dry-runs against a real pacman database (CachyOS host).
 - profiledef.sh sources; placeholder rendering produces no leftover @TOKENS@.
 
 ## Installer (2026-12-20, not yet built)
@@ -23,10 +23,10 @@
   `passwd -S root` shows L, no `live` user, `pacman -Syu` works (keyring).
 
 ## Apps (2026-12-20)
-- distroctl `app`, `kernel`, `update` commands; unit tests for kernel mapping and
+- kilnctl `app`, `kernel`, `update` commands; unit tests for kernel mapping and
   removal rules, app list loading.
 - kiln-welcome and kiln-hub compile against Qt 6.12; loaded offscreen with real
-  distroctl data and screenshotted (default Qt style; Plasma will use Breeze).
+  kilnctl data and screenshotted (default Qt style; Plasma will use Breeze).
 - Not verified: pkexec/polkit flow, kernel install + GRUB regeneration,
   package build in the chroot.
 - Missing vs CachyOS: background update notifier (cachy-update), Arch news
@@ -47,7 +47,7 @@
 
 ## Kiln Hub redesign (2026-12-20)
 - Builds; the binary loads its QML with no errors. Every page and the module
-  plan dialog screenshotted with real distroctl JSON through a mock runner.
+  plan dialog screenshotted with real kilnctl JSON through a mock runner.
   Real pkexec changes from the new UI untested.
 
 ## Live ISO (2026-12-20, owner's QEMU run)
@@ -69,4 +69,4 @@
 ## Next
 1. `sudo make packages && sudo make iso`, install in VM, fix what breaks.
 2. Phase 2 installer decision (see DECISIONS.md), Limine + Btrfs + snapper defaults.
-3. `distroctl update` (preview, snapshot, -Syu, kernel/initramfs check).
+3. `kilnctl update` (preview, snapshot, -Syu, kernel/initramfs check).

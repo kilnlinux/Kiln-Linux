@@ -4,7 +4,7 @@ GO ?= go
 
 help:
 	@echo "doctor  check build tools"
-	@echo "build   build bin/distroctl"
+	@echo "build   build bin/kilnctl"
 	@echo "test    go vet + go test + module definition check"
 	@echo "packages build packages/* in a clean chroot into repo/ (sudo make packages)"
 	@echo "keygen  create the package signing key (once; asks for a passphrase)"
@@ -21,7 +21,7 @@ doctor:
 	@command -v shellcheck >/dev/null && echo "ok      shellcheck" || echo "optional shellcheck (lint skipped)"
 
 build:
-	CGO_ENABLED=0 $(GO) build -trimpath -o bin/distroctl ./cmd/distroctl
+	CGO_ENABLED=0 $(GO) build -trimpath -o bin/kilnctl ./cmd/kilnctl
 
 test:
 	$(GO) vet ./cmd/... ./internal/...

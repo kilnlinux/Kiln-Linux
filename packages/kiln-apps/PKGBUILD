@@ -1,11 +1,11 @@
-# Kiln's own tools: distroctl, its module and app definitions, Kiln Hub, Kiln
+# Kiln's own tools: kilnctl, its module and app definitions, Kiln Hub, Kiln
 # Welcome and the update notifier. Source is this repository; build-packages.sh
 # copies the needed parts next to this file as kiln/. Shipped as a package (not
 # copied into the ISO) so installed systems get updates from the [kiln] repo.
 pkgname=kiln-apps
-pkgver=0.2.0
+pkgver=0.3.0
 pkgrel=1
-pkgdesc="Kiln Linux tools: distroctl, Kiln Hub, Kiln Welcome, update notifier"
+pkgdesc="Kiln Linux tools: kilnctl, Kiln Hub, Kiln Welcome, update notifier"
 arch=('x86_64')
 url="https://github.com/kilnlinux/Kiln-Linux"
 license=('MIT')
@@ -16,7 +16,7 @@ makedepends=('cmake' 'ninja' 'go' 'qt6-shadertools')
 
 build() {
   cd "$startdir/kiln"
-  CGO_ENABLED=0 GOFLAGS="-trimpath -mod=readonly -modcacherw" go build -o "$srcdir/distroctl" ./cmd/distroctl
+  CGO_ENABLED=0 GOFLAGS="-trimpath -mod=readonly -modcacherw" go build -o "$srcdir/kilnctl" ./cmd/kilnctl
   cmake -S apps -B "$srcdir/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -Wno-dev
   cmake --build "$srcdir/build"
 }
@@ -29,7 +29,7 @@ check() {
 package() {
   DESTDIR="$pkgdir" cmake --install "$srcdir/build"
   cd "$startdir/kiln"
-  install -Dm755 "$srcdir/distroctl" "$pkgdir/usr/bin/distroctl"
+  install -Dm755 "$srcdir/kilnctl" "$pkgdir/usr/bin/kilnctl"
   install -Dm644 -t "$pkgdir/usr/share/kiln/modules" modules/*.toml
   install -Dm644 apps.toml "$pkgdir/usr/share/kiln/apps.toml"
   install -Dm755 apps/data/kiln-update-notify "$pkgdir/usr/lib/kiln/kiln-update-notify"

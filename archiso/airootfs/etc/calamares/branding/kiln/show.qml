@@ -47,7 +47,7 @@ Presentation {
             horizontalAlignment: Text.AlignHCenter
             font.pixelSize: 20
             color: "@FG@"
-            text: "Add features later with modules:\n\ndistroctl module list\nsudo distroctl module enable gaming"
+            text: "Add features later with modules:\n\nkilnctl module list\nsudo kilnctl module enable gaming"
         }
     }
     Slide {

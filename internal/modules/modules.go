@@ -147,7 +147,7 @@ type EnablePlan struct {
 // package set (pacman -Qq).
 func PlanEnable(set map[string]*Module, st State, id string, installed map[string]bool, withOptional bool) (*EnablePlan, error) {
 	if set[id] == nil {
-		return nil, fmt.Errorf("unknown module %q (see: distroctl module list)", id)
+		return nil, fmt.Errorf("unknown module %q (see: kilnctl module list)", id)
 	}
 	order, err := depOrder(set, id)
 	if err != nil {

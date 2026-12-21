@@ -1,4 +1,4 @@
-// Package kernels knows which Arch kernels distroctl manages and which one runs.
+// Package kernels knows which Arch kernels kilnctl manages and which one runs.
 package kernels
 
 import "strings"

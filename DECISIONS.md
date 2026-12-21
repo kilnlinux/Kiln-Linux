@@ -30,9 +30,9 @@
   install button on the live medium, autostart a user can switch off) and Kiln
   Hub (modules, curated apps, kernels, updates), by user decision: hub as one
   app, welcome separate. Qt6/QML with one small C++ `Runner`; no business logic
-  in the GUI: reads run `distroctl --json`, changes run `pkexec distroctl --yes`.
-  Polkit action `org.kilnlinux.distroctl` (auth_admin_keep) limited to
-  /usr/bin/distroctl; distroctl refuses --modules-dir/--state/--apps under
+  in the GUI: reads run `kilnctl --json`, changes run `pkexec kilnctl --yes`.
+  Polkit action `org.kilnlinux.kilnctl` (auth_admin_keep) limited to
+  /usr/bin/kilnctl; kilnctl refuses --modules-dir/--state/--apps under
   pkexec so a caller cannot steer root. Curated app list instead of full repo
   search (no AppStream dependency). Kernels: linux, linux-lts, linux-zen,
   linux-hardened; removing the running or last kernel is refused; GRUB menu
@@ -46,7 +46,7 @@
   ISO beside `linux`; postinstall keeps it only if glibc reports x86-64-v3
   support and then makes it GRUB's default (GRUB_TOP_LEVEL); `linux` stays as
   the fallback entry. Cost: rebuild for every Arch kernel release, 1 h+ each.
-  No public repo yet, so `distroctl kernel install linux-kiln` works only where
+  No public repo yet, so `kilnctl kernel install linux-kiln` works only where
   the package is reachable.
 - **Mars visual theme, name stays Kiln (2026-12-20)**: a distro called "Mars"
   already exists (getmars.dev), so the name is unchanged and its dithered
@@ -70,7 +70,7 @@
   Controls to Kirigami (already on the ISO with qqc2-desktop-style), so it
   looks and behaves like Plasma's own apps. Sidebar pages (Apps, Modules,
   Kernels, Updates); apps get search and category filters; module switches
-  show the distroctl --dry-run plan (packages, size, services) before the
+  show the kilnctl --dry-run plan (packages, size, services) before the
   password prompt; updates are checked on start.
 - **Logo: the website's K (2026-12-20)**: replaced the striped triangle, which
   read close to Arch's own triangle and blurred at panel sizes. One mark for the
@@ -82,7 +82,7 @@
   VERSION_CODENAME=mars, PRETTY_NAME "Kiln Linux (Mars)"), so fastfetch and
   hostnamectl show it, and in the installer's versioned name.
 - **Power profiles via power-profiles-daemon (2026-12-20)**: shipped and enabled
-  on every install; Plasma's battery applet is the GUI, `distroctl profile
+  on every install; Plasma's battery applet is the GUI, `kilnctl profile
   list|set` the CLI (powersave, balanced, performance; only those the machine
   supports). Gaming is GameMode in the gaming module, not a separate profile.
   The laptop module only held power-profiles-daemon, so it was removed. Not
@@ -96,7 +96,7 @@
   [kiln] when kiln-keyring is built and the repo answers, since an unreachable
   repo breaks every -Syu. Key has no expiry (an expired key would break all
   users' updates); compromise is handled by revocation.
-- **distroctl and definitions ship in kiln-apps (2026-12-20)**: they were copied
+- **kilnctl and definitions ship in kiln-apps (2026-12-20)**: they were copied
   into the ISO, so installed systems could never update them.
 - **Update notifications, not unattended updates (2026-12-20)**: a daily user
   timer runs checkupdates and notifies, with a button to Kiln Hub. Unattended
@@ -129,6 +129,9 @@
   adds one source line to /etc/bash.bashrc (a config file, so pacman keeps it
   on bash updates). A user's ~/.config/starship.toml replaces Kiln's; the text
   console keeps Arch's prompt. Symbols limited to what IBM Plex Mono has.
+- **distroctl renamed kilnctl (2026-12-20)**: matches the website. No
+  compatibility link: no released system has shipped distroctl yet.
+  kiln-apps 0.3.0 replaces it; the polkit action is org.kilnlinux.kilnctl.
 - **License: MIT**, copied from the sibling KilnLinuxArch project (same contributors).
 - **One Go dependency: BurntSushi/toml** (stdlib has no TOML; spec requires TOML).
 - **Installer: Calamares 3.4.2, built from the AUR PKGBUILD** (`packages/calamares`,
@@ -158,7 +161,7 @@
   top of the offline Plasma base. Online only (`packages` skips without
   internet), always after a full -Sy/-Su so it is never a partial upgrade.
   SDDM stays the login manager for all; new users start in Plasma. Desktops are
-  upstream defaults, no Kiln theming. Not distroctl modules: they install
+  upstream defaults, no Kiln theming. Not kilnctl modules: they install
   package groups, which the module ownership tracking does not model.
 - **No linux-lts yet** on the ISO/installs (spec wants a fallback kernel): ~150 MB
   and boot-menu work; next.

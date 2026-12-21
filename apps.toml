@@ -1,5 +1,5 @@
 # Curated apps offered by Kiln Hub. One entry per app; ids are what
-# `distroctl app install <id>` accepts. Packages must be in Arch core/extra.
+# `kilnctl app install <id>` accepts. Packages must be in Arch core/extra.
 
 [[app]]
 id = "chromium"

@@ -4,18 +4,18 @@
 #include <QProcess>
 #include <QStandardPaths>
 
-static const QString distroctl = QStringLiteral("/usr/bin/distroctl");
+static const QString kilnctl = QStringLiteral("/usr/bin/kilnctl");
 
 bool Runner::live() const { return QFile::exists(QStringLiteral("/run/archiso")); }
 
 void Runner::query(const QString &tag, const QStringList &args)
 {
-    start(tag, distroctl, QStringList{QStringLiteral("--json")} + args, false);
+    start(tag, kilnctl, QStringList{QStringLiteral("--json")} + args, false);
 }
 
 void Runner::change(const QString &tag, const QStringList &args)
 {
-    start(tag, QStringLiteral("pkexec"), QStringList{distroctl, QStringLiteral("--yes")} + args, true);
+    start(tag, QStringLiteral("pkexec"), QStringList{kilnctl, QStringLiteral("--yes")} + args, true);
 }
 
 void Runner::start(const QString &tag, const QString &program, const QStringList &args, bool stream)

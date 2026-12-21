@@ -48,7 +48,7 @@ ApplicationWindow {
           action: runner.live ? null : { label: "Check for updates", program: "kiln-hub", args: ["--tab", "updates"] },
           place: "Jezero Crater", lat: 18.4, lon: 77.5 },
         { title: "Power when you want it",
-          body: "Switch between Power Saver, Balanced and Performance from the battery icon in the top bar, or with distroctl profile set.",
+          body: "Switch between Power Saver, Balanced and Performance from the battery icon in the top bar, or with kilnctl profile set.",
           place: "Gale Crater", lat: -5.4, lon: 137.8 },
         { title: "Make it yours",
           body: "Set up your screens and pick a look. You can come back to all of this later in System Settings.",

@@ -1,4 +1,4 @@
-// Kiln Hub: apps, modules, kernels and updates, all through distroctl.
+// Kiln Hub: apps, modules, kernels and updates, all through kilnctl.
 // Kirigami, so it looks and behaves like the rest of Plasma.
 import QtQuick
 import QtQuick.Controls as QQC2
@@ -64,14 +64,14 @@ Kirigami.ApplicationWindow {
             if (tag === "plan") { planDialog.load(code, out, err); return }
             if (["modules", "apps", "kernels", "updates"].indexOf(tag) >= 0) {
                 if (tag === "updates") { win.checking = false; win.checkedAt = new Date() }
-                if (code !== 0) { win.error = err.trim() || ("distroctl exited with " + code); return }
+                if (code !== 0) { win.error = err.trim() || ("kilnctl exited with " + code); return }
                 try {
                     const v = JSON.parse(out)
                     if (tag === "modules") win.modules = v
                     else if (tag === "apps") win.apps = v
                     else if (tag === "kernels") win.kernels = v
                     else win.updates = v
-                } catch (e) { win.error = "Could not read distroctl output: " + e }
+                } catch (e) { win.error = "Could not read kilnctl output: " + e }
                 return
             }
             // A change finished.
@@ -432,7 +432,7 @@ Kirigami.ApplicationWindow {
         }
     }
 
-    // Shows what enabling or disabling a module will do, from distroctl --dry-run,
+    // Shows what enabling or disabling a module will do, from kilnctl --dry-run,
     // before anything asks for a password.
     Kirigami.PromptDialog {
         id: planDialog
@@ -467,8 +467,8 @@ Kirigami.ApplicationWindow {
             open()
         }
         function load(code, out, err) {
-            if (code !== 0) { problem = err.trim() || ("distroctl exited with " + code); return }
-            try { plan = JSON.parse(out) } catch (e) { problem = "Could not read distroctl output: " + e }
+            if (code !== 0) { problem = err.trim() || ("kilnctl exited with " + code); return }
+            try { plan = JSON.parse(out) } catch (e) { problem = "Could not read kilnctl output: " + e }
         }
         function list(a) { return a && a.length ? a.join(", ") : "" }
 

@@ -1,4 +1,4 @@
-// distroctl: the distribution's system tool. Temporary name, see branding/.
+// kilnctl: the distribution's system tool. Temporary name, see branding/.
 package main
 
 import (
@@ -40,7 +40,7 @@ var (
 
 type refused struct{ error }
 
-const usage = `Usage: distroctl [flags] <command>
+const usage = `Usage: kilnctl [flags] <command>
 
 Commands:
   info                       system summary
@@ -62,7 +62,7 @@ Flags:
 `
 
 func main() {
-	fs := flag.NewFlagSet("distroctl", flag.ContinueOnError)
+	fs := flag.NewFlagSet("kilnctl", flag.ContinueOnError)
 	fs.BoolVar(&jsonOut, "json", false, "machine-readable JSON output")
 	fs.BoolVar(&dryRun, "dry-run", false, "show the plan, change nothing")
 	fs.BoolVar(&assumeYes, "yes", false, "do not ask for confirmation")
@@ -95,10 +95,10 @@ func main() {
 		fs.Usage()
 		os.Exit(exitUsage)
 	case errors.As(err, &r):
-		fmt.Fprintln(os.Stderr, "distroctl:", err)
+		fmt.Fprintln(os.Stderr, "kilnctl:", err)
 		os.Exit(exitRefused)
 	default:
-		fmt.Fprintln(os.Stderr, "distroctl:", err)
+		fmt.Fprintln(os.Stderr, "kilnctl:", err)
 		os.Exit(exitError)
 	}
 }
@@ -300,7 +300,7 @@ func moduleEnable(set map[string]*modules.Module, st modules.State, id string) e
 	if err := emit(out, func() {
 		fmt.Printf("Enable modules: %s\n", strings.Join(plan.Modules, ", "))
 		fmt.Printf("Install:        %s\n", orNone(plan.Install))
-		fmt.Printf("Already there:  %s (never removed by distroctl)\n", orNone(plan.Present))
+		fmt.Printf("Already there:  %s (never removed by kilnctl)\n", orNone(plan.Present))
 		fmt.Printf("Services:       %s\n", orNone(plan.Services))
 		fmt.Printf("Disk usage:     at least %s (plus dependencies)\n", human(size))
 		fmt.Println("Note: installing runs a full system upgrade (pacman -Syu), as Arch requires.")
@@ -459,7 +459,7 @@ func appCmd(args []string) error {
 	}
 	a, ok := apps.Find(list, args[1])
 	if !ok {
-		return refused{fmt.Errorf("unknown app %q (see: distroctl app list)", args[1])}
+		return refused{fmt.Errorf("unknown app %q (see: kilnctl app list)", args[1])}
 	}
 	if args[0] == "install" {
 		fmt.Printf("Install %s: %s\n", a.Name, strings.Join(a.Packages, " "))
