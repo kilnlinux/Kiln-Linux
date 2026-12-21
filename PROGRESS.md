@@ -32,8 +32,10 @@
 - Missing vs CachyOS: background update notifier (cachy-update), Arch news
   before updating, AUR.
 
-## Installer desktops (2026-12-20, untested)
-- Desktops page (netinstall) + packages step; test with and without network.
+## Installer desktops (frozen 2026-12-21)
+- Desktops page (netinstall) + packages step, untested. Frozen: both are
+  commented out in calamares/settings.conf until a Plasma install passes end
+  to end. Definitions and themes stay in the repo; unfreeze by uncommenting.
 
 ## Mars theme (2026-12-20)
 - install-theme.sh dry-run into a scratch profile: all files placed, previews

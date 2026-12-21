@@ -59,7 +59,7 @@ Honest status, updated with every change. Details are in [PROGRESS.md](PROGRESS.
 | Mars theme: colours, login screen, wallpapers | ✅ Seen on the live ISO |
 | Power profiles (`kilnctl profile`) | 🚧 Tested on a dev machine, not yet on the ISO |
 | Graphical installer (Calamares) | ✅ Installs to disk in QEMU (UEFI); reboot, login and `pacman -Syu` work. Not yet on real hardware, BIOS or LUKS |
-| Extra desktops in the installer (GNOME, Xfce, COSMIC, Hyprland, …) | 🚧 Untested |
+| Extra desktops in the installer (GNOME, Xfce, COSMIC, Hyprland, …) | ⏸️ Frozen: installer offers Plasma only until a Plasma install passes |
 | `linux-kiln` performance kernel | 🚧 Optional; needs the Kiln repository |
 | Signed `[kiln]` package repository and update notifications | 🚧 Built and tested locally; not published yet |
 | Btrfs snapshots and boot-to-snapshot recovery | ⏳ Planned |
