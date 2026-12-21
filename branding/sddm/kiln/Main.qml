@@ -1,9 +1,12 @@
-// Kiln login screen for SDDM (Qt 6, Theme-API 2.0). Colours and type follow the
-// Kiln website. theme.conf (written by scripts/install-theme.sh) supplies the
-// background, logo, product name and photo credit.
+// Kiln login screen for SDDM (Qt 6, Theme-API 2.0). A big clock over the blurred
+// wallpaper; any key, click or mouse movement brings up the login, and typing
+// goes straight into the password. Colours and type follow the Kiln website.
+// theme.conf (written by scripts/install-theme.sh) supplies the background,
+// logo, product name and photo credit.
 // Context objects from SDDM: sddm, userModel, sessionModel, keyboard, config.
 import QtQuick
 import QtQuick.Controls.Basic
+import QtQuick.Effects
 import QtQuick.Layouts
 
 Rectangle {
@@ -25,6 +28,27 @@ Rectangle {
 
     property string message: ""
     property date now: new Date()
+    // false: clock only. true: login, session and power controls shown.
+    property bool revealed: false
+    function wake() { revealed = true; idle.restart() }
+
+    // Back to the clock after 30 s without input, unless a password is typed.
+    Timer {
+        id: idle
+        interval: 30000
+        onTriggered: if (password.text === "" && root.message === "") root.revealed = false
+    }
+    MouseArea {
+        anchors.fill: parent
+        hoverEnabled: true
+        // Qt Quick sends synthetic moves when items animate: wake only on real movement.
+        property point last: Qt.point(-1, -1)
+        onPositionChanged: (m) => {
+            if (last.x >= 0 && Math.abs(m.x - last.x) + Math.abs(m.y - last.y) > 4) root.wake()
+            last = Qt.point(m.x, m.y)
+        }
+        onClicked: { root.wake(); password.forceActiveFocus() }
+    }
 
     FontLoader { id: display; source: "fonts/sora.woff2" }
     FontLoader { id: body; source: "fonts/instrument-sans.woff2" }
@@ -40,6 +64,7 @@ Rectangle {
         target: sddm
         function onLoginFailed() {
             root.message = "That password didn't work. Try again."
+            root.wake()
             password.text = ""
             password.forceActiveFocus()
         }
@@ -51,34 +76,65 @@ Rectangle {
             sddm.login(users.currentItem.userName, password.text, session.currentIndex)
     }
 
-    // Background photo, darkened toward the left where the text sits.
+    // Wallpaper, blurred and dimmed; a little more once the login is up.
     Image {
+        id: wallpaper
         anchors.fill: parent
         source: config.background
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
+        visible: false
+    }
+    MultiEffect {
+        anchors.fill: parent
+        source: wallpaper
+        autoPaddingEnabled: false
+        blurEnabled: true
+        blurMax: 64
+        blur: 1.0
+        brightness: root.revealed ? -0.55 : -0.45
+        saturation: -0.25
+        Behavior on brightness { NumberAnimation { duration: 400 } }
     }
     Rectangle {
         anchors.fill: parent
         gradient: Gradient {
-            orientation: Gradient.Horizontal
-            GradientStop { position: 0.0; color: Qt.rgba(0.035, 0.03, 0.027, 0.92) }
-            GradientStop { position: 0.45; color: Qt.rgba(0.035, 0.03, 0.027, 0.6) }
-            GradientStop { position: 1.0; color: Qt.rgba(0.035, 0.03, 0.027, 0.15) }
+            GradientStop { position: 0.0; color: Qt.rgba(0.035, 0.03, 0.027, 0.5) }
+            GradientStop { position: 0.3; color: "transparent" }
+            GradientStop { position: 0.7; color: "transparent" }
+            GradientStop { position: 1.0; color: Qt.rgba(0.035, 0.03, 0.027, 0.6) }
         }
     }
-    Rectangle {
-        anchors.fill: parent
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: Qt.rgba(0.035, 0.03, 0.027, 0.55) }
-            GradientStop { position: 0.22; color: "transparent" }
-            GradientStop { position: 0.7; color: "transparent" }
-            GradientStop { position: 1.0; color: Qt.rgba(0.035, 0.03, 0.027, 0.75) }
+
+    // Date and clock, centred; they rise to make room for the login.
+    Column {
+        id: clock
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: (root.height - height) / 2 - (root.revealed ? 170 * root.u : 40 * root.u)
+        scale: root.revealed ? 0.72 : 1
+        transformOrigin: Item.Top
+        spacing: -10 * root.u
+        Behavior on y { NumberAnimation { duration: 450; easing.type: Easing.OutCubic } }
+        Behavior on scale { NumberAnimation { duration: 450; easing.type: Easing.OutCubic } }
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: Qt.locale().toString(root.now, "dddd d MMMM")
+            color: Qt.rgba(0.96, 0.94, 0.91, 0.78)
+            font { family: body.font.family; pixelSize: 20 * root.u; weight: Font.Medium }
+        }
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: Qt.formatTime(root.now, Qt.locale().timeFormat(Locale.ShortFormat))
+            color: Qt.rgba(0.96, 0.94, 0.91, 0.52)
+            font { family: display.font.family; pixelSize: 300 * root.u; weight: Font.Bold; letterSpacing: -8 * root.u
+                   variableAxes: { "wght": 700 } }   // Sora is variable: weight alone picks its default
         }
     }
 
     // Top bar: logo and product name, host name.
     Row {
+        opacity: root.revealed ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 300 } }
         anchors { left: parent.left; top: parent.top; margins: 56 * root.u }
         spacing: 14 * root.u
         Image {
@@ -96,29 +152,23 @@ Rectangle {
         }
     }
     Text {
+        opacity: root.revealed ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 300 } }
         anchors { right: parent.right; top: parent.top; margins: 56 * root.u }
         text: sddm.hostName.toUpperCase()
         color: root.muted
         font { family: root.mono; pixelSize: 13 * root.u; letterSpacing: 2 * root.u }
     }
 
-    // Clock and login, on the left third.
+    // Login, centred under the clock.
     ColumnLayout {
-        anchors { left: parent.left; leftMargin: 112 * root.u; verticalCenter: parent.verticalCenter }
-        width: 400 * root.u
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: root.height / 2 + (root.revealed ? 40 * root.u : 80 * root.u)
+        width: 380 * root.u
         spacing: 0
-
-        Text {
-            text: Qt.formatTime(root.now, Qt.locale().timeFormat(Locale.ShortFormat))
-            color: root.bone
-            font { family: display.font.family; pixelSize: 136 * root.u; weight: Font.Light; letterSpacing: -4 * root.u }
-        }
-        Text {
-            text: Qt.locale().toString(root.now, "dddd d MMMM").toUpperCase()
-            color: root.muted
-            font { family: root.mono; pixelSize: 14 * root.u; letterSpacing: 3 * root.u }
-            Layout.bottomMargin: 64 * root.u
-        }
+        opacity: root.revealed ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 350 } }
+        Behavior on y { NumberAnimation { duration: 450; easing.type: Easing.OutCubic } }
 
         // User: one at a time, arrows when there are several.
         RowLayout {
@@ -202,11 +252,18 @@ Rectangle {
             leftPadding: 18 * root.u
             rightPadding: 62 * root.u
             focus: true
-            Keys.onReturnPressed: root.login()
-            Keys.onEnterPressed: root.login()
+            // Any key wakes the login; the key itself still types.
+            Keys.onPressed: (event) => {
+                if (event.key === Qt.Key_Escape) {
+                    text = ""; root.message = ""; root.revealed = false; event.accepted = true
+                } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                    if (root.revealed) root.login(); else root.wake()   // never submit unseen
+                    event.accepted = true
+                } else root.wake()
+            }
             background: Rectangle {
                 radius: 12 * root.u
-                color: Qt.rgba(0.035, 0.03, 0.027, 0.6)
+                color: Qt.rgba(0.96, 0.94, 0.91, 0.07)
                 border { width: 1 * root.u; color: password.activeFocus ? root.ember : root.line }
             }
             Rectangle {
@@ -242,6 +299,9 @@ Rectangle {
 
     // Bottom bar: session and keyboard layout on the left, power on the right.
     RowLayout {
+        opacity: root.revealed ? 1 : 0
+        enabled: root.revealed
+        Behavior on opacity { NumberAnimation { duration: 300 } }
         anchors { left: parent.left; bottom: parent.bottom; margins: 48 * root.u; leftMargin: 112 * root.u }
         spacing: 28 * root.u
 
@@ -292,6 +352,9 @@ Rectangle {
     }
 
     Row {
+        opacity: root.revealed ? 1 : 0
+        enabled: root.revealed
+        Behavior on opacity { NumberAnimation { duration: 300 } }
         anchors { right: parent.right; bottom: parent.bottom; margins: 48 * root.u; rightMargin: 56 * root.u }
         spacing: 30 * root.u
         Repeater {
