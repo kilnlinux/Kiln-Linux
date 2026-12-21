@@ -10,6 +10,13 @@ rm -f /etc/sddm.conf.d/zz-live-autologin.conf \
       /usr/lib/sysusers.d/live.conf /usr/lib/tmpfiles.d/live.conf \
       /etc/polkit-1/rules.d/49-live.rules \
       /usr/share/applications/install-system.desktop
+# The account itself: systemd-sysusers created it while the ISO was built, so the
+# copied squashfs has it in passwd, shadow, group (wheel) and /home/live.
+if id live &>/dev/null; then
+    userdel -r live 2>&1 || true   # warns about the missing mail spool
+    if id live &>/dev/null; then log "could not remove the live user"; exit 1; fi
+    rm -rf /home/live
+fi
 
 # archiso/releng live-medium configuration.
 rm -f /etc/mkinitcpio.conf.d/archiso.conf \
