@@ -9,6 +9,14 @@ desktop-color: "#090807"
 message-font: "Instrument Sans Regular 18"
 message-color: "#f5f0e9"
 message-bg-color: "#090807"
+# Editor and command line (E, C): Unifont is GRUB's own unicode.pf2, loaded by grub-mkconfig.
+terminal-font: "Unifont Regular 16"
+terminal-box: "terminal_*.png"
+terminal-left: "8%"
+terminal-top: "10%"
+terminal-width: "84%"
+terminal-height: "80%"
+terminal-border: "0"
 
 + image {
     left = 8%
@@ -45,21 +53,22 @@ message-bg-color: "#090807"
 }
 
 # Countdown: a thin ember line and its text; both hide once a key is pressed.
+# GRUB will not draw a bar under ~27 px, so the line is the 2 px top edge of
+# the bar pixmaps (bar_n, highlight_n) and their centres are transparent.
 + progress_bar {
     id = "__timeout__"
     left = 8%
     top = 82%
     width = 40%
     height = 2
-    fg_color = "#e76b36"
-    bg_color = "#2a2320"
-    border_color = "#2a2320"
-    show_text = false
+    bar_style = "bar_*.png"
+    highlight_style = "highlight_*.png"
+    highlight_overlay = true
 }
 + label {
     id = "__timeout__"
     left = 8%
-    top = 82%+14
+    top = 82%+12
     width = 40%
     height = 24
     text = "Starting in %d s"

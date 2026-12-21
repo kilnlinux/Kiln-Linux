@@ -152,6 +152,13 @@ done
 for s in nw w sw; do
     printf '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="4">%s<rect width="3" height="4" fill="#e76b36"/></svg>' "$plate" | rsvg-convert -o "$grub/select_$s.png"
 done
+# Countdown line (see theme.txt): 2 px top edges, transparent centres.
+px() { printf '<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2"><rect width="2" height="2" fill="%s" fill-opacity="%s"/></svg>' "$1" "$2" | rsvg-convert -o "$grub/$3"; }
+px '#f5f0e9' 0.14 bar_n.png; px '#e76b36' 1 highlight_n.png
+px '#000000' 0 bar_c.png; px '#000000' 0 highlight_c.png
+# Editor and command line: a dark plate with a 2 px hairline.
+for s in nw n ne w e sw s se; do px '#f5f0e9' 0.14 "terminal_$s.png"; done
+px '#090807' 0.92 terminal_c.png
 glyphs=0x20-0x7E,0xA0-0x17F,0x2010-0x2027
 grub-mkfont -r "$glyphs" -s 28 -o "$grub/sora-28.pf2" branding/sddm/kiln/fonts/sora.woff2
 for size in 16 18 22; do
