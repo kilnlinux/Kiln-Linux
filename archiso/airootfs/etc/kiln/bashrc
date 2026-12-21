@@ -1,0 +1,10 @@
+# Kiln's prompt for interactive bash, sourced at the end of /etc/bash.bashrc
+# (the line is added by /etc/pacman.d/hooks/kiln-bashrc.hook). ~/.bashrc runs
+# after this; delete the line from /etc/bash.bashrc to go back to Arch's prompt.
+[[ $- == *i* ]] || return 0
+command -v starship >/dev/null || return 0
+# The text console has 16 colours and few symbols: keep Arch's prompt there.
+[[ $TERM == linux ]] && return 0
+# Your own ~/.config/starship.toml replaces Kiln's.
+[[ -f ${XDG_CONFIG_HOME:-$HOME/.config}/starship.toml ]] || export STARSHIP_CONFIG=/etc/kiln/starship.toml
+eval "$(starship init bash)"

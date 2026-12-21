@@ -123,6 +123,12 @@
   config loads upstream's example, then sets swaybg). All paths checked as
   owned by no Arch package, so desktop installs cannot conflict. Theming
   colours and panels for nine desktops was judged too much upkeep.
+- **Shell prompt: Starship on bash (2026-12-20)**: bash stays the default
+  shell, so Arch Wiki commands work as written. Starship (extra, 12 MB) draws a
+  two-line prompt in Kiln colours from /etc/kiln/starship.toml; a pacman hook
+  adds one source line to /etc/bash.bashrc (a config file, so pacman keeps it
+  on bash updates). A user's ~/.config/starship.toml replaces Kiln's; the text
+  console keeps Arch's prompt. Symbols limited to what IBM Plex Mono has.
 - **License: MIT**, copied from the sibling KilnLinuxArch project (same contributors).
 - **One Go dependency: BurntSushi/toml** (stdlib has no TOML; spec requires TOML).
 - **Installer: Calamares 3.4.2, built from the AUR PKGBUILD** (`packages/calamares`,

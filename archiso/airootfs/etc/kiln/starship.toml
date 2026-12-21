@@ -1,0 +1,53 @@
+# Kiln's shell prompt, drawn by Starship (https://starship.rs). To make your
+# own, copy this file to ~/.config/starship.toml: yours then replaces it.
+# Symbols are limited to ones IBM Plex Mono (Konsole's font) has.
+"$schema" = "https://starship.rs/config-schema.json"
+
+add_newline = true
+format = """
+$username$hostname$directory$git_branch$git_state$git_status$cmd_duration
+$character"""
+
+# Only shown over SSH or as root.
+[username]
+format = "[$user]($style) "
+style_user = "bold #f5f0e9"
+style_root = "bold #ff5f4a"
+
+[hostname]
+format = "[at](#a79a91) [$hostname]($style) "
+style = "bold #f5f0e9"
+ssh_symbol = ""
+
+[directory]
+style = "bold #ff985f"
+truncation_length = 4
+truncate_to_repo = false
+truncation_symbol = "…/"
+read_only = " (read-only)"
+read_only_style = "#a79a91"
+
+[git_branch]
+format = "[on](#a79a91) [$branch]($style) "
+style = "#e76b36"
+
+[git_state]
+style = "bold #ff985f"
+
+[git_status]
+format = "([$all_status$ahead_behind]($style) )"
+style = "#a79a91"
+ahead = "↑${count}"
+behind = "↓${count}"
+diverged = "↑${ahead_count}↓${behind_count}"
+deleted = "×"
+
+[cmd_duration]
+format = "[took $duration]($style)"
+style = "#a79a91"
+min_time = 2000
+
+[character]
+success_symbol = "[›](bold #e76b36)"
+error_symbol = "[›](bold #ff5f4a)"
+vimcmd_symbol = "[‹](bold #ff985f)"

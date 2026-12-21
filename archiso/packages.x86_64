@@ -110,13 +110,13 @@ pcsclite
 pipewire
 pipewire-alsa
 pipewire-pulse
-power-profiles-daemon
 plasma-desktop
 plasma-nm
 plasma-pa
 plasma-systemmonitor
 polkit-kde-agent
 powerdevil
+power-profiles-daemon
 ppp
 pptpclient
 pv
@@ -137,6 +137,7 @@ smartmontools
 sof-firmware
 spectacle
 squashfs-tools
+starship
 sudo
 syslinux
 systemd-resolvconf

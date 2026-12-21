@@ -1,0 +1,12 @@
+# Load Kiln's prompt (/etc/kiln/bashrc) from bash's system-wide startup file.
+# /etc/bash.bashrc is a config file: pacman keeps the edited copy on updates.
+[Trigger]
+Type = Package
+Operation = Install
+Operation = Upgrade
+Target = bash
+
+[Action]
+Description = Adding Kiln's prompt to /etc/bash.bashrc...
+When = PostTransaction
+Exec = /bin/sh -c 'grep -q "/etc/kiln/bashrc" /etc/bash.bashrc || printf "\n# Kiln prompt (Starship). Remove these lines for Arch'"'"'s default prompt.\n[[ -r /etc/kiln/bashrc ]] && . /etc/kiln/bashrc\n" >> /etc/bash.bashrc'
