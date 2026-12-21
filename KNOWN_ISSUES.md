@@ -1,3 +1,3 @@
-
-- The `[kiln]` repository is not published yet (needs `make keygen` and `make publish`). Until it is, ISOs ship without it, Kiln's packages get no updates on installed systems, and Kiln Hub hides linux-kiln.
-- Publishing replaces the database with `gh release upload --clobber`, which deletes before uploading: a `pacman -Sy` in that second fails and works on retry.
+- Publishing swaps the `[kiln]` database by deleting the old file and renaming the new upload; GitHub has no atomic replace. A `pacman -Sy` in that sub-second window fails and works on retry. Unchanged packages are no longer re-uploaded, so package downloads are not interrupted.
+- A package rebuilt without a version or `pkgrel` bump has the same file name but different contents; publishing warns and replaces it, and anyone mid-download gets a 404 or a checksum error. Bump `pkgrel` when rebuilding.
+- Not yet tested end to end: a full Calamares install in a VM, then reboot, login and `pacman -Syu` against the published `[kiln]` repository.

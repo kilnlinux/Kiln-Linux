@@ -45,8 +45,38 @@ gh release view "$tag" -R "$gh_repo" >/dev/null 2>&1 ||
     gh release create "$tag" -R "$gh_repo" --prerelease --title "Kiln package repository (x86_64)" \
         --notes "Signed pacman repository for Kiln Linux, used by the [kiln] entry in /etc/pacman.conf. Not a release: the files here change with every package update."
 # Packages first, database last, so the database never names a missing file.
-gh release upload "$tag" -R "$gh_repo" --clobber "$out"/*.pkg.tar.zst "$out"/*.pkg.tar.zst.sig
-gh release upload "$tag" -R "$gh_repo" --clobber "$out"/kiln.{db,files}{,.sig}
+# A package already online with the same SHA-256 is skipped with its .sig: the
+# old signature still matches it, and re-uploading would make it 404 for the
+# whole upload (minutes for linux-kiln). --clobber is left for changed files.
+declare -A online
+while read -r name digest; do online[$name]=${digest#sha256:}; done < <(
+    gh api "repos/$gh_repo/releases/tags/$tag" -q '.assets[] | "\(.name) \(.digest)"')
+upload=()
+for p in "${pkgs[@]}"; do
+    if [[ ${online[$p]:-} == "$(sha256sum "$out/$p" | cut -d' ' -f1)" ]]; then
+        echo "publish: $p unchanged, skipped"
+    else
+        [[ -n ${online[$p]:-} ]] && echo "publish: warning: $p is online with different contents; bump pkgrel next time" >&2
+        upload+=("$out/$p" "$out/$p.sig")
+    fi
+done
+((${#upload[@]})) && gh release upload "$tag" -R "$gh_repo" --clobber "${upload[@]}"
+
+# Database: upload under a temporary name, then swap it in by renaming. pacman
+# can only miss it between the delete and the rename, not for a whole upload.
+# shortcut: GitHub has no atomic replace, so a sub-second gap remains; pacman -Sy retries fix it.
+release_id=$(gh api "repos/$gh_repo/releases/tags/$tag" -q .id)
+for f in kiln.db kiln.db.sig kiln.files kiln.files.sig; do
+    cp "$out/$f" "$out/$f.new"
+    gh release upload "$tag" -R "$gh_repo" --clobber "$out/$f.new"
+done
+asset_id() { gh api "repos/$gh_repo/releases/$release_id/assets" --paginate -q ".[] | select(.name==\"$1\") | .id"; }
+for f in kiln.db kiln.db.sig kiln.files kiln.files.sig; do
+    old=$(asset_id "$f") new=$(asset_id "$f.new")
+    [[ -n $new ]] || { echo "publish: upload of $f.new not found" >&2; exit 1; }
+    [[ -z $old ]] || gh api -X DELETE "repos/$gh_repo/releases/assets/$old" >/dev/null
+    gh api -X PATCH "repos/$gh_repo/releases/assets/$new" -f name="$f" >/dev/null
+done
 
 # Remove assets the new database no longer lists (older package versions).
 keep=$(cd "$out" && printf '%s\n' *.pkg.tar.zst *.pkg.tar.zst.sig kiln.db kiln.db.sig kiln.files kiln.files.sig)
