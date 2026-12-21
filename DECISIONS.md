@@ -104,6 +104,12 @@
   user (reboots, .pacnew files).
 - **linux-kiln in its own repository (2026-12-20)**: kilnlinux/kiln-kernel,
   included here as the packages/linux-kiln submodule.
+- **Plasma layout: top bar and dock (2026-12-20)**: inspired by tiling-desktop
+  setups the owner likes (getmars.dev): a thin floating top bar (menu,
+  desktops, clock, tray) and a centred floating dock that dodges windows, both
+  translucent with KWin blur; Konsole translucent; lock screen on the Kiln
+  wallpaper. General style only: no other distribution's artwork, icons or
+  wording. Applies to new users (the global theme's layout script).
 - **License: MIT**, copied from the sibling KilnLinuxArch project (same contributors).
 - **One Go dependency: BurntSushi/toml** (stdlib has no TOML; spec requires TOML).
 - **Installer: Calamares 3.4.2, built from the AUR PKGBUILD** (`packages/calamares`,

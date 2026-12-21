@@ -55,7 +55,10 @@ printf '%s\n' "$colors" > "$root/usr/share/color-schemes/$scheme.colors"
 # Global theme: Breeze with the Mars colours and default wallpaper. Anything not
 # here falls back to Breeze (org.kde.breeze.desktop), as Breeze Dark does.
 g=$root/usr/share/plasma/look-and-feel/$lnf
-install -d "$g/contents/previews"
+install -d "$g/contents/previews" "$g/contents/layouts"
+# Default panels for new users: thin top bar and a centred dock (see the script).
+sed "s|@DISTRO_ID@|$DISTRO_ID|g" branding/plasma/layout/org.kde.plasma.desktop-layout.js \
+    > "$g/contents/layouts/org.kde.plasma.desktop-layout.js"
 printf '{"KPackageStructure":"Plasma/LookAndFeel","KPlugin":{"Id":"%s","Name":"%s Mars","Description":"Breeze with %s Mars colours and wallpaper","License":"MIT","Authors":[{"Name":"%s"}]}}\n' \
     "$lnf" "$DISTRO_NAME" "$DISTRO_NAME" "$DISTRO_PRETTY_NAME" > "$g/metadata.json"
 cat > "$g/contents/defaults" <<EOF
@@ -118,6 +121,8 @@ printf '[Desktop Entry]\nDefaultProfile=%s.profile\n' "$DISTRO_NAME" > "$root/et
 
 # Window borders (Breeze decoration settings).
 install -m644 branding/plasma/kwinrc branding/plasma/breezerc "$root/etc/xdg/"
+# Lock screen: the default wallpaper too, not Breeze's.
+printf '[Greeter][Wallpaper][org.kde.image][General]\nImage=file://%s\n' "$default_path" > "$root/etc/xdg/kscreenlockerrc"
 
 # Installer slideshow background.
 shrink "$root/etc/calamares/branding/kiln/slide.png" 1280 720
