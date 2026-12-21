@@ -16,6 +16,7 @@ import math
 import os
 import sys
 
+sys.dont_write_bytecode = True   # no __pycache__ in the repo at build time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import palette  # noqa: E402
 
@@ -255,7 +256,7 @@ frame("group-normal", 8, c("surfaceContainer"))
 x, y = cell(4)
 out.append('<rect id="expand-group-normal" x="%s" y="%s" width="4" height="4"/>' % (x, y))
 frame("tooltip-normal", 8, c("surfaceHighest"), (c("outlineVariant"), 0.6), 1)
-frame("focus", 2, None, c("primary"), 2, interior=False)
+frame("focus", 8, None, c("primary"), 2, interior=False)   # rounded keyboard-focus ring (item views)
 element("header", 2, {
     "normal": None,
     "focused": overlay("onSurface", 0.06),
@@ -514,7 +515,7 @@ frame.top=6
 frame.bottom=6
 frame.left=6
 frame.right=6
-frame.expansion=40
+frame.expansion=64
 indicator.element=arrow
 indicator.size=12
 text.normal.color={onTonal}
@@ -590,10 +591,10 @@ inherits=PanelButtonCommand
 frame=true
 frame.element=focus
 interior=false
-frame.top=2
-frame.bottom=2
-frame.left=2
-frame.right=2
+frame.top=8
+frame.bottom=8
+frame.left=8
+frame.right=8
 frame.expansion=0
 
 [GenericFrame]

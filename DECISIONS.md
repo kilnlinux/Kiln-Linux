@@ -161,6 +161,7 @@
   imitation of getmars.dev: no Olympus Mons art, no terminal-voice styling.
   GNOME, Xfce, COSMIC and Hyprland keep their current looks.
 - **Logo: the owner's planet (owner decision 2026-12-21)**: orange planet, red crescent and moon, redrawn from fitted circles by scripts/logo.py (source.png kept for reference; a bolder drawing for 16-24 px); the palette is re-seeded from its orange (was ember #e76b36), so primary moves from #ffb08a to #ffb599.
+- **Material 3 for KDE (owner decision 2026-12-21)**: Qt apps use the KilnM3 Kvantum theme and Plasma the "Kiln M3" Plasma Style, both generated at build time from scripts/palette.py (scripts/kvantum.py, scripts/plasma-style.py) so a re-seed restyles them; windows keep Breeze decorations (settings only, no KWin effects). Kvantum has no per-button variants, so buttons are filled tonal everywhere (no outlined variant) and Kiln Welcome (QtQuick Basic) and Kiln Hub (own controls) are unaffected. Icons stay Breeze until the owner picks from the Breeze/Papirus/Colloid/Tela-circle comparison.
 - **Alacritty is Plasma's default terminal (owner decision 2026-12-21)**: dock, Ctrl+Alt+T and kdeglobals point to it, styled like Konsole (/etc/xdg/alacritty/alacritty.toml); Konsole stays installed as the fallback.
 - **License: MIT**, copied from the sibling KilnLinuxArch project (same contributors).
 - **One Go dependency: BurntSushi/toml** (stdlib has no TOML; spec requires TOML).

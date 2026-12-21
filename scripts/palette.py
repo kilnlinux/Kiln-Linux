@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Material 3 tonal palettes from the Kiln logo orange, for picking colours by hand.
+"""Material 3 tonal palettes from the Kiln logo orange.
 
-Not run by the build: its output is committed as values (branding/plasma/Mars.colors,
-branding/branding.env, the SDDM theme, Kiln Welcome, Kiln Hub's Tokens.qml). Rerun after changing the seed
-and copy the new values over.
+The Qt style and Plasma Style generators (scripts/kvantum.py, scripts/plasma-style.py)
+import scheme() at build time, so a new seed restyles them. Everything else has the
+output committed as values (branding/plasma/Mars.colors, branding/branding.env, the
+SDDM theme, Kiln Welcome, Kiln Hub's Tokens.qml): rerun after changing the seed and
+copy the new values over.
 
 Tone = CIELAB L* (as in Material 3's HCT). Hue and chroma are CIELAB LCh, a close
 stand-in for HCT's CAM16 that needs no library; chroma is reduced until the colour
