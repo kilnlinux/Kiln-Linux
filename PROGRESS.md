@@ -76,6 +76,7 @@
   - Cleanup drops to the lower limits when free space is under FREE_LIMIT.
   - An ext4 install boots with the same initramfs hook and no failed units; packages
     install and remove normally, without snapshots.
+- noatime was added to the Btrfs mount options after these runs; not booted yet.
 - Not tested: an ISO built with these changes, the graphical installer, Btrfs
   Assistant's window, Kiln Hub's update button, LUKS, BIOS, real hardware.
 

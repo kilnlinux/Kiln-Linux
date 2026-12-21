@@ -178,7 +178,8 @@
   update. GRUB reads kernels from /boot on the root fs (snapshotted together
   with modules); luks1 because GRUB unlocks /boot. Revisit Limine later.
 - **Btrfs default, ext4 offered.** Subvolumes @, @home, @cache, @log (Calamares
-  defaults) and @snapshots. Swap: none or file; zram-generator always.
+  defaults) and @snapshots, all mounted noatime,compress=zstd:1 (owner decision
+  2026-12-21): fewer writes, and reading files does not make snapshots grow. Swap: none or file; zram-generator always.
 - **Snapshots from Arch packages (2026-12-21)**: snapper, snap-pac, grub-btrfs
   (grub-btrfsd, and its overlayfs hook so read-only snapshots boot) and
   btrfs-assistant; our part is one setup script the installer runs on Btrfs.
