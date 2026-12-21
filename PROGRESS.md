@@ -53,10 +53,14 @@
 ## Live ISO (2026-12-20, owner's QEMU run)
 - Builds and boots to Plasma; Kiln Hub runs with the Mars theme.
 - Installer reached unpackfs and failed on missing microcode images; fixed in
-  5821672, retest pending.
+  5821672.
+- Next run failed at packages: `pacman -Sy` in the chroot had no mirrors and no
+  DNS. Fixed with shellprocess@netsetup.
+- 2026-12-21: full install in QEMU (UEFI) passed; reboot, SDDM login and
+  `pacman -Syu` against core, extra and the published [kiln] work.
 
 ## Not verified
-- Full install to disk and reboot.
+- Install on real hardware, BIOS boot, LUKS.
 - Real (non-dry-run) module enable/disable.
 
 ## Known issues / limits
@@ -67,6 +71,6 @@
 - No Polkit backend yet: changes need sudo.
 
 ## Next
-1. `sudo make packages && sudo make iso`, install in VM, fix what breaks.
+1. Real module enable/disable and `kilnctl profile set` on the installed VM; `make publish` so [kiln] matches the ISO.
 2. Phase 2 installer decision (see DECISIONS.md), Limine + Btrfs + snapper defaults.
 3. `kilnctl update` (preview, snapshot, -Syu, kernel/initramfs check).

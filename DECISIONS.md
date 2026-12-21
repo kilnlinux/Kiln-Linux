@@ -63,9 +63,9 @@
   depend on Plasma's style), Konsole colours and profile, and Breeze window
   border settings. All colours come from the Kiln website palette. Panel style
   and icons stay Breeze: hundreds of SVGs to keep working across Plasma
-  releases. Login screen fonts Sora and Instrument Sans are bundled (OFL, from
-  the website's Fontsource packages; not in Arch); IBM Plex Mono comes from
-  ttf-ibm-plex.
+  releases. Boot menu fonts Sora and Instrument Sans are bundled (OFL, from
+  the website's Fontsource packages; not in Arch); the login screen uses only
+  IBM Plex Sans from ttf-ibm-plex.
 - **Kiln Hub on Kirigami (2026-12-20)**: rewritten from plain Qt Quick
   Controls to Kirigami (already on the ISO with qqc2-desktop-style), so it
   looks and behaves like Plasma's own apps. Sidebar pages (Apps, Modules,

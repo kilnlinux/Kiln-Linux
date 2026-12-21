@@ -15,8 +15,8 @@ Release: **Mars** · rolling · x86-64 · [MIT](LICENSE)
 </div>
 
 > [!WARNING]
-> **Pre-alpha.** The live ISO builds and boots, but installing to disk has not
-> passed end to end yet. Do not install Kiln on a machine you depend on.
+> **Pre-alpha.** The live ISO builds, boots and installs to disk in a VM. It has
+> not been installed on real hardware yet. Do not install Kiln on a machine you depend on.
 > See [What works today](#what-works-today).
 
 ---
@@ -58,7 +58,7 @@ Honest status, updated with every change. Details are in [PROGRESS.md](PROGRESS.
 | Kiln Hub, Kiln Welcome | ✅ Run on the live ISO |
 | Mars theme: colours, login screen, wallpapers | ✅ Seen on the live ISO |
 | Power profiles (`kilnctl profile`) | 🚧 Tested on a dev machine, not yet on the ISO |
-| Graphical installer (Calamares) | 🚧 Starts; a full install to disk has not finished yet |
+| Graphical installer (Calamares) | ✅ Installs to disk in QEMU (UEFI); reboot, login and `pacman -Syu` work. Not yet on real hardware, BIOS or LUKS |
 | Extra desktops in the installer (GNOME, Xfce, COSMIC, Hyprland, …) | 🚧 Untested |
 | `linux-kiln` performance kernel | 🚧 Optional; needs the Kiln repository |
 | Signed `[kiln]` package repository and update notifications | 🚧 Built and tested locally; not published yet |
@@ -187,7 +187,7 @@ Kiln builds on other people's work, which keeps its own licence:
 - **KDE Plasma**, **Kirigami** and **Breeze**, which Kiln themes but does not modify.
 - **Mars globe** in Kiln Welcome: the Viking MDIM 2.1 colour mosaic by
   NASA / JPL / USGS (public domain), reduced to 4096×2048.
-- **Sora** and **Instrument Sans** fonts in the login screen theme, under the
+- **Sora** and **Instrument Sans** fonts in the boot menu (GRUB) theme, under the
   SIL Open Font License (licence texts in `branding/sddm/kiln/fonts/`).
 
 Kiln Linux is not affiliated with or endorsed by Arch Linux or KDE.
