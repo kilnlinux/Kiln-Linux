@@ -115,6 +115,14 @@
   JPL / USGS's public-domain Viking colour mosaic (4096×2048, 2.2 MB, in the
   binary's resources) rather than Qt Quick 3D, which would add a 22 MB
   dependency for one sphere. Polar landmarks avoided: the map is smeared there.
+- **Mars wallpaper on every desktop, nothing more (2026-12-20)**: the extra
+  desktops stay upstream-stock except for the default wallpaper
+  (/usr/share/kiln/background.png): a gschema override (GNOME, Budgie,
+  Cinnamon, MATE), xfconf and pcmanfm-qt system defaults (Xfce, LXQt), a sway
+  config.d drop-in, and /etc/skel configs for COSMIC and Hyprland (whose skel
+  config loads upstream's example, then sets swaybg). All paths checked as
+  owned by no Arch package, so desktop installs cannot conflict. Theming
+  colours and panels for nine desktops was judged too much upkeep.
 - **License: MIT**, copied from the sibling KilnLinuxArch project (same contributors).
 - **One Go dependency: BurntSushi/toml** (stdlib has no TOML; spec requires TOML).
 - **Installer: Calamares 3.4.2, built from the AUR PKGBUILD** (`packages/calamares`,

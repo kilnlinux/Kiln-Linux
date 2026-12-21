@@ -1,0 +1,17 @@
+# Kiln's Mars wallpaper as the default on GNOME, Budgie, Cinnamon and MATE.
+# Sections for desktops that are not installed are ignored.
+[org.gnome.desktop.background]
+picture-uri='file:///usr/share/kiln/background.png'
+picture-uri-dark='file:///usr/share/kiln/background.png'
+picture-options='zoom'
+
+[org.gnome.desktop.screensaver]
+picture-uri='file:///usr/share/kiln/background.png'
+
+[org.cinnamon.desktop.background]
+picture-uri='file:///usr/share/kiln/background.png'
+picture-options='zoom'
+
+[org.mate.background]
+picture-filename='/usr/share/kiln/background.png'
+picture-options='zoom'
