@@ -464,11 +464,12 @@ func appCmd(args []string) error {
 	if len(args) == 1 && args[0] == "list" {
 		type row struct {
 			apps.App
-			Installed bool `json:"installed"`
+			Installed bool     `json:"installed"`
+			Icons     []string `json:"icons"`
 		}
 		rows := []row{}
 		for _, a := range list {
-			rows = append(rows, row{a, has(a)})
+			rows = append(rows, row{a, has(a), a.Icons("/usr/share/swcatalog/icons")})
 		}
 		return emit(rows, func() {
 			for _, r := range rows {

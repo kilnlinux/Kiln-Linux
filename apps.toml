@@ -3,6 +3,7 @@
 
 [[app]]
 id = "chromium"
+icons = ["chromium", "chromium-browser", "org.chromium.Chromium"]
 name = "Chromium"
 category = "Internet"
 description = "Open-source web browser"
@@ -10,6 +11,7 @@ packages = ["chromium"]
 
 [[app]]
 id = "thunderbird"
+icons = ["org.mozilla.Thunderbird", "thunderbird"]
 name = "Thunderbird"
 category = "Internet"
 description = "Email and calendar"
@@ -17,6 +19,7 @@ packages = ["thunderbird"]
 
 [[app]]
 id = "qbittorrent"
+icons = ["org.qbittorrent.qBittorrent", "qbittorrent"]
 name = "qBittorrent"
 category = "Internet"
 description = "BitTorrent client"
@@ -24,6 +27,7 @@ packages = ["qbittorrent"]
 
 [[app]]
 id = "tor-browser"
+icons = ["torbrowser", "org.torproject.torbrowser-launcher"]
 name = "Tor Browser"
 category = "Internet"
 description = "Private browsing over Tor (launcher downloads the signed browser)"
@@ -31,6 +35,7 @@ packages = ["torbrowser-launcher"]
 
 [[app]]
 id = "discord"
+icons = ["discord"]
 name = "Discord"
 category = "Chat"
 description = "Voice and text chat (proprietary)"
@@ -38,6 +43,7 @@ packages = ["discord"]
 
 [[app]]
 id = "telegram"
+icons = ["org.telegram.desktop", "telegram"]
 name = "Telegram"
 category = "Chat"
 description = "Messaging"
@@ -45,6 +51,7 @@ packages = ["telegram-desktop"]
 
 [[app]]
 id = "signal"
+icons = ["signal-desktop", "org.signal.Signal"]
 name = "Signal"
 category = "Chat"
 description = "Encrypted messaging"
@@ -52,6 +59,7 @@ packages = ["signal-desktop"]
 
 [[app]]
 id = "element"
+icons = ["element-desktop", "io.element.Element"]
 name = "Element"
 category = "Chat"
 description = "Matrix chat client"
@@ -59,6 +67,7 @@ packages = ["element-desktop"]
 
 [[app]]
 id = "libreoffice"
+icons = ["libreoffice-startcenter", "libreoffice-main"]
 name = "LibreOffice"
 category = "Office"
 description = "Documents, spreadsheets, presentations"
@@ -66,6 +75,7 @@ packages = ["libreoffice-fresh"]
 
 [[app]]
 id = "keepassxc"
+icons = ["org.keepassxc.KeePassXC", "keepassxc"]
 name = "KeePassXC"
 category = "Office"
 description = "Offline password manager"
@@ -73,6 +83,7 @@ packages = ["keepassxc"]
 
 [[app]]
 id = "kcalc"
+icons = ["org.kde.kcalc", "accessories-calculator"]
 name = "KCalc"
 category = "Office"
 description = "Calculator"
@@ -80,6 +91,7 @@ packages = ["kcalc"]
 
 [[app]]
 id = "gimp"
+icons = ["org.gimp.GIMP", "gimp"]
 name = "GIMP"
 category = "Graphics"
 description = "Photo editing"
@@ -87,6 +99,7 @@ packages = ["gimp"]
 
 [[app]]
 id = "krita"
+icons = ["org.kde.krita", "krita"]
 name = "Krita"
 category = "Graphics"
 description = "Digital painting"
@@ -94,6 +107,7 @@ packages = ["krita"]
 
 [[app]]
 id = "inkscape"
+icons = ["org.inkscape.Inkscape", "inkscape"]
 name = "Inkscape"
 category = "Graphics"
 description = "Vector graphics"
@@ -101,6 +115,7 @@ packages = ["inkscape"]
 
 [[app]]
 id = "blender"
+icons = ["blender"]
 name = "Blender"
 category = "Graphics"
 description = "3D modelling and rendering"
@@ -108,6 +123,7 @@ packages = ["blender"]
 
 [[app]]
 id = "vlc"
+icons = ["vlc"]
 name = "VLC"
 category = "Media"
 description = "Plays almost any video or audio file"
@@ -115,6 +131,7 @@ packages = ["vlc"]
 
 [[app]]
 id = "mpv"
+icons = ["mpv"]
 name = "mpv"
 category = "Media"
 description = "Minimal video player"
@@ -122,6 +139,7 @@ packages = ["mpv"]
 
 [[app]]
 id = "haruna"
+icons = ["org.kde.haruna", "haruna"]
 name = "Haruna"
 category = "Media"
 description = "KDE video player (mpv based)"
@@ -129,6 +147,7 @@ packages = ["haruna"]
 
 [[app]]
 id = "elisa"
+icons = ["org.kde.elisa", "elisa"]
 name = "Elisa"
 category = "Media"
 description = "KDE music player"
@@ -136,6 +155,7 @@ packages = ["elisa"]
 
 [[app]]
 id = "obs"
+icons = ["com.obsproject.Studio", "obs"]
 name = "OBS Studio"
 category = "Media"
 description = "Screen recording and streaming"
@@ -143,6 +163,7 @@ packages = ["obs-studio"]
 
 [[app]]
 id = "kdenlive"
+icons = ["org.kde.kdenlive", "kdenlive"]
 name = "Kdenlive"
 category = "Media"
 description = "Video editor"
@@ -150,6 +171,7 @@ packages = ["kdenlive"]
 
 [[app]]
 id = "audacity"
+icons = ["audacity"]
 name = "Audacity"
 category = "Media"
 description = "Audio editor"
@@ -157,6 +179,7 @@ packages = ["audacity"]
 
 [[app]]
 id = "vscode"
+icons = ["com.visualstudio.code.oss", "visual-studio-code", "com.visualstudio.code", "code"]
 name = "Code - OSS"
 category = "Development"
 description = "Visual Studio Code, open-source build"
@@ -164,6 +187,7 @@ packages = ["code"]
 
 [[app]]
 id = "neovim"
+icons = ["nvim", "neovim"]
 name = "Neovim"
 category = "Development"
 description = "Terminal text editor"
@@ -171,6 +195,7 @@ packages = ["neovim"]
 
 [[app]]
 id = "lutris"
+icons = ["net.lutris.Lutris", "lutris"]
 name = "Lutris"
 category = "Games"
 description = "Game launcher for Wine, emulators and stores"
@@ -178,6 +203,7 @@ packages = ["lutris"]
 
 [[app]]
 id = "prismlauncher"
+icons = ["org.prismlauncher.PrismLauncher", "prismlauncher"]
 name = "Prism Launcher"
 category = "Games"
 description = "Minecraft launcher"
@@ -185,6 +211,7 @@ packages = ["prismlauncher"]
 
 [[app]]
 id = "kdeconnect"
+icons = ["kdeconnect", "org.kde.kdeconnect.app"]
 name = "KDE Connect"
 category = "Utilities"
 description = "Phone integration: files, notifications, clipboard"
@@ -192,6 +219,7 @@ packages = ["kdeconnect"]
 
 [[app]]
 id = "filelight"
+icons = ["org.kde.filelight", "filelight"]
 name = "Filelight"
 category = "Utilities"
 description = "Shows what uses your disk space"

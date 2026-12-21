@@ -4,7 +4,7 @@
 # copied into the ISO) so installed systems get updates from the [kiln] repo.
 pkgname=kiln-apps
 pkgver=0.3.0
-pkgrel=3
+pkgrel=4
 pkgdesc="Kiln Linux tools: kilnctl, Kiln Hub, Kiln Welcome, update notifier"
 arch=('x86_64')
 url="https://github.com/kilnlinux/Kiln-Linux"
@@ -13,7 +13,7 @@ license=('MIT')
 # kwindowsystem: Kiln Hub's window blur; its CMake finds it QUIET, so without it
 # the Hub builds with no blur and no error.
 depends=('qt6-base' 'qt6-declarative' 'kirigami' 'qqc2-desktop-style' 'polkit'
-         'pacman-contrib' 'fakeroot' 'libnotify' 'kwindowsystem')
+         'pacman-contrib' 'fakeroot' 'libnotify' 'kwindowsystem' 'archlinux-appstream-data' 'kimageformats' 'libjxl')
 makedepends=('cmake' 'ninja' 'go' 'qt6-shadertools')
 
 build() {
