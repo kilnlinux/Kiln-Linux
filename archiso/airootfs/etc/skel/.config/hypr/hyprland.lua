@@ -34,6 +34,10 @@ hl.config({
     },
 })
 
+-- Workspaces slide in from the side they are on instead of upstream's plain fade.
+hl.animation({ leaf = "workspaces",       enabled = true, speed = 3.5, bezier = "easeOutQuint", style = "slidefade 15%" })
+hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3.5, bezier = "easeOutQuint", style = "slidefadevert 15%" })
+
 -- Upstream starts nothing: add the wallpaper, a bar, notifications and the
 -- password prompt apps use to ask for admin rights.
 hl.on("hyprland.start", function ()
