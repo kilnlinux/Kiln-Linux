@@ -69,7 +69,9 @@ for dir in packages/${ONLY:-*}/; do
         arch-chroot "$chroot" su builder -c "gpg --batch --import ~/$name/keys/pgp/*.asc"
     fi
     # The chroot's stock makepkg.conf builds on one thread; use every core.
-    arch-chroot "$chroot" su builder -c "cd ~/$name && MAKEFLAGS=-j$(nproc) makepkg --syncdeps --noconfirm --cleanbuild --force" \
+    # SRCDEST outlives the package directory, so sources (the 155 MB kernel
+    # tarball) are downloaded once, then checked against their checksums.
+    arch-chroot "$chroot" su builder -c "mkdir -p ~/sources && cd ~/$name && SRCDEST=~/sources MAKEFLAGS=-j$(nproc) makepkg --syncdeps --noconfirm --cleanbuild --force" \
         2>&1 | tee "build/$name.log"
     cp "$chroot/home/builder/$name"/*.pkg.tar.zst "$repo/"
     update_db
