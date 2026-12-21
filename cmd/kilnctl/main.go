@@ -44,6 +44,9 @@ const usage = `Usage: kilnctl [flags] <command>
 
 Commands:
   info                       system summary
+  aur status|enable|disable   manage the paru terminal helper
+  repo status|enable|disable multilib   manage Arch multilib
+  notify status|enable|disable   per-user update checks
   module list                all modules and whether enabled
   module show <id>           module definition
   module status              enabled modules and validation results
@@ -108,6 +111,8 @@ func dispatch(args []string) error {
 		return flag.ErrHelp
 	}
 	switch args[0] {
+	case "aur", "repo", "notify":
+		return settingsCmd(args)
 	case "info":
 		return info()
 	case "app":

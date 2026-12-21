@@ -195,3 +195,4 @@
   package groups, which the module ownership tracking does not model.
 - **No linux-lts yet** on the ISO/installs (spec wants a fallback kernel): ~150 MB
   and boot-menu work; next.
+- **Hub Settings** uses kilnctl for the user timer, Flatpak module, terminal-only kiln/paru and guarded multilib edits. Arch flatpak ships Flathub.
