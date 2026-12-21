@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Runs inside the target (called by postinstall): automatic snapshots of the
+# system on Btrfs installs. snapper keeps them, snap-pac takes one before and
+# after every pacman transaction, grub-btrfsd lists them in the boot menu.
+# These files belong to packages, so they are edited here, not shipped in airootfs.
+set -euo pipefail
+if [[ $(stat -f -c %T /) != btrfs ]] || ! mountpoint -q /.snapshots; then
+    echo "setup-snapshots: root is not Btrfs, no snapshots"
+    exit 0
+fi
+
+# Not `snapper create-config`: it insists on creating /.snapshots itself, inside @.
+install -Dm640 /usr/share/snapper/config-templates/default /etc/snapper/configs/root
+sed -i 's/^SNAPPER_CONFIGS=.*/SNAPPER_CONFIGS="root"/' /etc/conf.d/snapper
+chmod 750 /.snapshots
+# Ranges: snapper keeps the higher number, and goes down to the lower one while
+# less than FREE_LIMIT (20%) of the disk is free. No Btrfs quotas, they are slow.
+snapper --no-dbus -c root set-config \
+    NUMBER_LIMIT=4-20 NUMBER_LIMIT_IMPORTANT=4-10 \
+    TIMELINE_LIMIT_HOURLY=1-5 TIMELINE_LIMIT_DAILY=1-7 TIMELINE_LIMIT_WEEKLY=0 \
+    TIMELINE_LIMIT_MONTHLY=0 TIMELINE_LIMIT_QUARTERLY=0 TIMELINE_LIMIT_YEARLY=0
+
+# Full upgrades count separately, so a run of small installs cannot push them out.
+# The second form is what kilnctl runs.
+cat >> /etc/snap-pac.ini <<'INI'
+
+[root]
+important_commands = ["pacman -Syu", "pacman -Syu --noconfirm"]
+INI
+
+# Boot menu titles: upstream's order puts the long subvolume path before the
+# description, which then runs out of the menu box.
+echo 'GRUB_BTRFS_TITLE_FORMAT=("date" "type" "description" "snapshot")' >> /etc/default/grub-btrfs/config
+
+# Btrfs Assistant restores snapshots. It works out which subvolume they belong to
+# from the mounted root, which it cannot do when booted into a snapshot.
+sed -i "/^\[Subvol-Mapping\]/a root = \"@snapshots,@,$(grub-probe --target=fs_uuid /)\"" /etc/btrfs-assistant.conf
+
+systemctl enable grub-btrfsd.service snapper-timeline.timer snapper-cleanup.timer
+echo "setup-snapshots: done"

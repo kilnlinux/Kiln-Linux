@@ -14,6 +14,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 )
 
@@ -269,6 +270,29 @@ func CheckUpdates() ([]Update, error) {
 
 // Upgrade runs a full system upgrade, the only supported way on Arch.
 func Upgrade() error { return run("pacman", "-Syu", "--noconfirm") }
+
+// SnapshotsOn reports whether snap-pac snapshots the root filesystem around
+// every pacman transaction (set up by the installer on Btrfs).
+func SnapshotsOn() bool {
+	for _, p := range []string{"/etc/snapper/configs/root", "/usr/share/libalpm/hooks/05-snap-pac-pre.hook"} {
+		if _, err := os.Stat(p); err != nil {
+			return false
+		}
+	}
+	return true
+}
+
+// InSnapshot reports whether the system was booted from a snapshot in the boot
+// menu: its root is an overlay in RAM, like the live medium's.
+func InSnapshot() bool {
+	const overlay = 0x794c7630 // OVERLAYFS_SUPER_MAGIC, statfs(2)
+	var st syscall.Statfs_t
+	if err := syscall.Statfs("/", &st); err != nil || st.Type != overlay {
+		return false
+	}
+	_, err := os.Stat("/run/archiso")
+	return err != nil
+}
 
 // Version returns the installed version of pkg, or "" if not installed.
 func Version(pkg string) string {

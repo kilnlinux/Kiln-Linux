@@ -178,7 +178,27 @@
   update. GRUB reads kernels from /boot on the root fs (snapshotted together
   with modules); luks1 because GRUB unlocks /boot. Revisit Limine later.
 - **Btrfs default, ext4 offered.** Subvolumes @, @home, @cache, @log (Calamares
-  defaults; snapper-friendly). Swap: none or file; zram-generator always.
+  defaults) and @snapshots, all mounted noatime,compress=zstd:1 (owner decision
+  2026-12-21): fewer writes, and reading files does not make snapshots grow. Swap: none or file; zram-generator always.
+- **Snapshots from Arch packages (2026-12-21)**: snapper, snap-pac, grub-btrfs
+  (grub-btrfsd, and its overlayfs hook so read-only snapshots boot) and
+  btrfs-assistant; our part is one setup script the installer runs on Btrfs.
+  Snapshots sit in a top-level @snapshots, not inside @, so they survive @
+  being replaced. Limits are ranges (4-20 around transactions, 4-10 for full
+  upgrades, 1-5 hourly, 1-7 daily): snapper drops to the lower number when less
+  than 20% of the disk is free. No quotas: they slow Btrfs down, and only
+  SPACE_LIMIT needs them.
+- **Restore with Btrfs Assistant, not `snapper rollback` (2026-12-21)**:
+  rollback switches the default subvolume, but GRUB (its prefix and Arch's
+  10_linux) and fstab name @ explicitly, and it fails in an overlay-booted
+  snapshot. openSUSE patches GRUB for this; we do not want to carry that. Btrfs
+  Assistant replaces @ itself. It needs a Subvol-Mapping line, written at install.
+- **pacman's lock is removed at boot (2026-12-21)**: snap-pac's snapshots all
+  contain it, so pacman would refuse to run after a restore (tmpfiles.d, boot only).
+- **`kilnctl update` (2026-12-21)**: `update apply` stays as an alias for Kiln
+  Hub. It takes no snapshot itself (snap-pac does) and compares /boot with
+  /usr/lib/modules afterwards, because pacman reports success even when the
+  mkinitcpio hook fails. Changes are refused inside a booted snapshot.
 - **Root locked on install** (releng ships empty root password); wheel + sudo.
 - **Installer location lookup on, no log upload**: the locale page pre-selects
   time zone (and from it language and keyboard) through one request to

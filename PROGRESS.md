@@ -73,6 +73,25 @@
 - Not reported on that run: keyboard layout, `sudo`, `pacman -Syu`, the
   SDDM default session file, the new logo in each place, Kiln Hub blur.
 
+## Snapshots and kilnctl update (2026-12-21)
+- Installer: @snapshots subvolume, snapper + snap-pac + grub-btrfs + Btrfs
+  Assistant set up by `setup-snapshots`, grub-btrfs-overlayfs in the initramfs.
+- `kilnctl update`: preview, pacman -Syu, kernel and initramfs check; unit-tested.
+- Tested in a headless QEMU VM (UEFI). The 2026-12-21 ISO's squashfs plus the new
+  packages and files, installed by a script that ran Calamares' own mount, fstab,
+  initcpiocfg, grubcfg and bootloader modules, not the graphical installer:
+  - linux 7.3.8 to 7.3.9 with `kilnctl --yes --json update apply`: snapshots
+    before and after, reboot hint; a stale initramfs is reported (exit 1).
+  - GRUB lists the snapshots; the one before the update boots to the login screen.
+  - Btrfs Assistant's command line restores it from inside; normal boot is back on
+    the old kernel, and updating again works. The by-hand commands work too.
+  - Cleanup drops to the lower limits when free space is under FREE_LIMIT.
+  - An ext4 install boots with the same initramfs hook and no failed units; packages
+    install and remove normally, without snapshots.
+- noatime was added to the Btrfs mount options after these runs; not booted yet.
+- Not tested: an ISO built with these changes, the graphical installer, Btrfs
+  Assistant's window, Kiln Hub's update button, LUKS, BIOS, real hardware.
+
 ## Not verified
 - Install on real hardware, BIOS boot, LUKS.
 - Real (non-dry-run) module enable/disable, including from Kiln Hub via
@@ -87,5 +106,5 @@
 
 ## Next
 1. Real module enable/disable and `kilnctl profile set` on the installed VM; `make publish` so [kiln] matches the ISO.
-2. Phase 2 installer decision (see DECISIONS.md), Limine + Btrfs + snapper defaults.
-3. `kilnctl update` (preview, snapshot, -Syu, kernel/initramfs check).
+2. Build an ISO with the snapshot setup and run it through the graphical installer; then LUKS.
+3. Limine or GRUB (see DECISIONS.md); snapshots currently depend on GRUB.

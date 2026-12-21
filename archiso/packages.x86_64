@@ -11,6 +11,7 @@ bind
 bolt
 breeze-gtk
 brltty
+btrfs-assistant
 btrfs-progs
 calamares
 clonezilla
@@ -43,9 +44,11 @@ gpm
 gptfdisk
 grml-zsh-config
 grub
+grub-btrfs
 gwenview
 hdparm
 hyperv
+inotify-tools
 intel-ucode
 irssi
 iw
@@ -135,6 +138,8 @@ sdparm
 sequoia-sq
 sg3_utils
 smartmontools
+snap-pac
+snapper
 sof-firmware
 spectacle
 squashfs-tools

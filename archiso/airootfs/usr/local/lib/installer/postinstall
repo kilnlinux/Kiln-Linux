@@ -84,5 +84,8 @@ for p in calamares mkinitcpio-archiso archinstall clonezilla cloud-init open-vm-
 done
 rm -rf /etc/calamares
 
+# After the removals above, or snap-pac would snapshot each of them.
+/usr/local/lib/installer/setup-snapshots
+
 rm -rf /usr/local/lib/installer
 log done

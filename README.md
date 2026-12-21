@@ -41,6 +41,9 @@ repositories, the same `pacman`, the same wiki.
 - **Guard rails where Arch has none.** Kiln refuses to remove the kernel you are
   running or your last kernel, warns when you have no fallback kernel, and never
   does partial upgrades.
+- **A way back from a bad update.** On Btrfs, the installer's default, Kiln
+  snapshots the system before and after every package change and lists the
+  snapshots in the boot menu. See [Recover from a bad update](#recover-from-a-bad-update).
 - **Power profiles.** Power Saver, Balanced and Performance through
   power-profiles-daemon, switchable from Plasma's battery applet or with
   `kilnctl profile set`. Standard kernel interfaces, no hidden tuning.
@@ -62,7 +65,8 @@ Honest status, updated with every change. Details are in [PROGRESS.md](PROGRESS.
 | Extra desktops in the installer (GNOME, Xfce, COSMIC, Hyprland, …) | ⏸️ Frozen: installer offers Plasma only. The Plasma install now passes; unfreezing is pending |
 | `linux-kiln` performance kernel | 🚧 Optional; needs the Kiln repository |
 | Signed `[kiln]` package repository and update notifications | 🚧 Built and tested locally; not published yet |
-| Btrfs snapshots and boot-to-snapshot recovery | ⏳ Planned |
+| Btrfs snapshots, boot-to-snapshot recovery | 🚧 Snapshot, boot, restore and update again work in QEMU (UEFI) on a scripted install; not yet run through the graphical installer, with LUKS, BIOS or on real hardware |
+| `kilnctl update` | 🚧 Real kernel upgrade tested in the same VM; not yet from Kiln Hub |
 
 Known limitations are listed in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
@@ -92,7 +96,8 @@ $ sudo kilnctl module enable gaming
 $ kilnctl module list
 $ kilnctl app install obs                  # curated apps
 $ kilnctl kernel install linux-lts         # add a fallback kernel
-$ kilnctl update check
+$ kilnctl update check                     # pending updates, no root needed
+$ sudo kilnctl update                      # preview, upgrade, check the kernels
 $ kilnctl profile list                     # powersave, balanced, performance
 $ kilnctl profile set performance          # no root needed
 ```
@@ -100,6 +105,55 @@ $ kilnctl profile set performance          # no root needed
 `--json` gives machine-readable output, `--yes` skips the confirmation prompt.
 Exit codes: `0` ok, `1` error, `2` usage, `3` refused (conflict, dependency,
 not root, declined).
+
+`kilnctl update` shows what will change, runs a full `pacman -Syu`, then checks
+that every installed kernel has a matching image and initramfs in `/boot` and
+tells you if a restart is needed. If something is wrong it says so and exits
+with `1`, before you restart into it.
+
+## Recover from a bad update
+
+This needs a Btrfs install (the installer's default); ext4 has no snapshots.
+Kiln takes a snapshot before and after every pacman transaction, plus hourly
+and daily ones. Old ones are deleted automatically, sooner when less than 20%
+of the disk is free.
+
+1. **Boot a snapshot.** Restart, choose **Kiln Linux snapshots** at the bottom
+   of the boot menu, then one marked `pre` from before the update, then a kernel.
+   You get a working system, but changes outside `/home` are lost at the next
+   restart, so `kilnctl` refuses to make any. Try another snapshot if the
+   problem is still there.
+2. **Restore it.** Open **Btrfs Assistant**, go to the Snapper tab, then
+   Browse/Restore, select the same snapshot and restore it. Without a desktop,
+   log in on a text console (Ctrl+Alt+F3):
+
+   ```sh
+   sudo btrfs-assistant -l     # list; the first number on each line is the index
+   sudo btrfs-assistant -r 3   # restore index 3
+   ```
+3. **Restart** and boot normally.
+
+The restore covers the system: packages, kernels, `/etc`, and everything else
+under `/var` and `/opt`, including databases, containers and virtual machine
+disks. It does not touch `/home`, logs or the package cache. The replaced system
+is kept as a subvolume named `@_backup_<date>`; delete it in Btrfs Assistant
+once you are happy, as it takes up space.
+
+Do not use `snapper rollback`: it fails inside a booted snapshot, and Kiln boots
+the subvolume `@` by name, not the default subvolume that command changes.
+
+If no snapshot boots, do the same by hand from the live ISO (`lsblk -f` shows
+which partition is Btrfs; unlock it first if it is encrypted):
+
+```sh
+sudo mount -o subvolid=5 /dev/sdXN /mnt
+sudo grep -H '<date>\|<description>' /mnt/@snapshots/*/info.xml   # pick a number
+sudo mv /mnt/@ /mnt/@broken
+sudo btrfs subvolume snapshot /mnt/@snapshots/NUMBER/snapshot /mnt/@
+sudo umount /mnt
+```
+
+Snapshots live on the same disk. They are not a backup.
 
 ## Build it
 

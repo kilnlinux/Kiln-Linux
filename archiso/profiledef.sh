@@ -27,4 +27,5 @@ file_permissions=(
   ["/usr/local/bin/livecd-sound"]="0:0:755"
   ["/usr/local/lib/installer/postinstall"]="0:0:755"
   ["/usr/local/lib/installer/set-session"]="0:0:755"
+  ["/usr/local/lib/installer/setup-snapshots"]="0:0:755"
 )

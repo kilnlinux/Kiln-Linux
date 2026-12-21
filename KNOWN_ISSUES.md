@@ -2,3 +2,6 @@
 - A package rebuilt without a version or `pkgrel` bump has the same file name but different contents; publishing warns and replaces it, and anyone mid-download gets a 404 or a checksum error. Bump `pkgrel` when rebuilding.
 - The full install is tested only in QEMU with UEFI. BIOS boot, LUKS and real hardware are untested.
 - Enabling and disabling modules for real (Kiln Hub via pkexec, or `kilnctl`) has not been tested on an installed system yet.
+- A snapshot taken within a few seconds of another can be missing from the boot menu until the next one (at most an hour): grub-btrfsd ignores events while it rebuilds the list. In practice this is the "post" snapshot of a short transaction. `sudo /etc/grub.d/41_snapshots-btrfs` refreshes the list at once.
+- `systemd-remount-fs.service` is shown as failed inside a booted snapshot, because the root is an overlay. Harmless.
+- Snapshots in the boot menu expect `/boot` on the root filesystem (the installer's default). With a separate `/boot` partition, an old snapshot is booted with the current kernel and may lack its modules.
