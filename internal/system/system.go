@@ -73,6 +73,43 @@ func run(name string, args ...string) error {
 	return nil
 }
 
+// RequiredBy returns, for each installed package in pkgs, the installed
+// packages that depend on it (pacman -Qi "Required By").
+func RequiredBy(pkgs []string) (map[string][]string, error) {
+	if len(pkgs) == 0 {
+		return map[string][]string{}, nil
+	}
+	cmd := exec.Command("pacman", append([]string{"-Qi", "--"}, pkgs...)...)
+	cmd.Env = append(os.Environ(), "LC_ALL=C")
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+	out, err := cmd.Output()
+	if err != nil {
+		return nil, fmt.Errorf("pacman -Qi: %s", strings.TrimSpace(stderr.String()))
+	}
+	return parseRequiredBy(string(out)), nil
+}
+
+func parseRequiredBy(qi string) map[string][]string {
+	m := map[string][]string{}
+	var name string
+	for _, l := range strings.Split(qi, "\n") {
+		k, v, ok := strings.Cut(l, ":")
+		if !ok {
+			continue
+		}
+		switch strings.TrimSpace(k) {
+		case "Name":
+			name = strings.TrimSpace(v)
+		case "Required By":
+			if f := strings.Fields(v); len(f) > 0 && f[0] != "None" {
+				m[name] = f
+			}
+		}
+	}
+	return m
+}
+
 // PacmanLocked reports whether another pacman transaction holds the db lock.
 func PacmanLocked() bool {
 	_, err := os.Stat("/var/lib/pacman/db.lck")

@@ -116,3 +116,19 @@ func TestShippedModulesLoad(t *testing.T) {
 		t.Fatalf("only %d modules", len(set))
 	}
 }
+
+func TestKeepRequiredKeepsWhatOutsidePackagesNeed(t *testing.T) {
+	// The module installed cups, its lib, a tool and a deleted package; the
+	// user later installed an app that needs cups, which needs libcups.
+	p := &DisablePlan{Module: "printing", Remove: []string{"cups", "libcups", "tool", "gone"}}
+	installed := map[string]bool{"cups": true, "libcups": true, "tool": true, "user-app": true}
+	reqBy := map[string][]string{
+		"libcups": {"cups"},     // only needed inside the removal: fine on its own
+		"cups":    {"user-app"}, // blocks cups, and so libcups
+		"tool":    nil,
+	}
+	p.KeepRequired(installed, reqBy)
+	if !slices.Equal(p.Remove, []string{"tool"}) || !slices.Equal(p.Keep, []string{"cups", "libcups"}) {
+		t.Fatalf("remove %v keep %v", p.Remove, p.Keep)
+	}
+}

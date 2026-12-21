@@ -36,3 +36,18 @@ func TestRunKeepsToolOutputOffStdout(t *testing.T) {
 		t.Fatalf("tool output missing from stderr: %q", errOut)
 	}
 }
+
+func TestParseRequiredBy(t *testing.T) {
+	qi := `Name            : cups
+Version         : 2.4-1
+Required By     : cups-filters  user-app
+Optional For    : gtk3
+
+Name            : tool
+Required By     : None
+`
+	m := parseRequiredBy(qi)
+	if strings.Join(m["cups"], ",") != "cups-filters,user-app" || len(m) != 1 {
+		t.Fatalf("%v", m)
+	}
+}
