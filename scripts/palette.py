@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Material 3 tonal palettes from the Kiln ember seed, for picking colours by hand.
+"""Material 3 tonal palettes from the Kiln logo orange, for picking colours by hand.
 
 Not run by the build: its output is committed as values (branding/plasma/Mars.colors,
-branding/branding.env, the SDDM theme, Kiln Welcome). Rerun after changing the seed
+branding/branding.env, the SDDM theme, Kiln Welcome, Kiln Hub's Tokens.qml). Rerun after changing the seed
 and copy the new values over.
 
 Tone = CIELAB L* (as in Material 3's HCT). Hue and chroma are CIELAB LCh, a close
@@ -43,7 +43,7 @@ def tone(t, c, h):
         c -= 0.5
     return lch_to_srgb(t, 0, h)
 
-seed = sys.argv[1] if len(sys.argv) > 1 else "#e76b36"
+seed = sys.argv[1] if len(sys.argv) > 1 else "#f94c01"
 l, a, b = srgb_to_lab(seed)
 hue, chroma = math.degrees(math.atan2(b, a)) % 360, math.hypot(a, b)
 palettes = {  # Material 3 "tonal spot": a strong primary, quiet secondary and neutrals

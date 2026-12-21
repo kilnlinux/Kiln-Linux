@@ -29,7 +29,7 @@ read_only_style = "#a79a91"
 
 [git_branch]
 format = "[on](#a79a91) [$branch]($style) "
-style = "#e76b36"
+style = "#f94c01"
 
 [git_state]
 style = "bold #ff985f"
@@ -48,6 +48,6 @@ style = "#a79a91"
 min_time = 2000
 
 [character]
-success_symbol = "[›](bold #e76b36)"
+success_symbol = "[›](bold #f94c01)"
 error_symbol = "[›](bold #ff5f4a)"
 vimcmd_symbol = "[‹](bold #ff985f)"

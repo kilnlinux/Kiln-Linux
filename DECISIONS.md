@@ -74,8 +74,8 @@
   password prompt; updates are checked on start.
 - **Logo: the website's K (2026-12-20)**: replaced the striped triangle, which
   read close to Arch's own triangle and blurred at panel sizes. One mark for the
-  site and the OS: K with an ember half-sun. ASCII version generated from the SVG
-  geometry by scripts/logo-ascii.py.
+  site and the OS: K with an ember half-sun. Replaced by the planet logo
+  (2026-12-21, below).
 - **Release codename "Mars" (2026-12-20)**: like Debian's "trixie". Kiln is
   rolling, so the codename names the release series, not a frozen version. Set
   once in branding.env (DISTRO_CODENAME); appears in os-release (VERSION,
@@ -150,9 +150,9 @@
   when blur is unavailable (no compositor, SDDM's software renderer). Minimal:
   sentence case, one typeface (Instrument Sans, now Plasma's UI font; Latin
   only, other scripts fall back to Noto), no monospace labels or hairline rules.
-  Material 3: tonal palettes from the ember seed #e76b36 (scripts/palette.py,
+  Material 3: tonal palettes from the logo orange #f94c01 (scripts/palette.py,
   CIELAB tones, no library; values committed), pill buttons and chips, rounded
-  cards. The accent is the palette's primary #ffb08a; Plasma's accent from the
+  cards. The accent is the palette's primary #ffb599; Plasma's accent from the
   wallpaper stays off so it cannot override the palette. Built only from what
   Breeze and KWin offer: colour scheme, translucent Breeze menus, blur
   strength. Breeze's window corner radius is fixed, so windows are not 28 px
@@ -160,6 +160,7 @@
   effect or Plasma style, not built without the owner's go-ahead. Not an
   imitation of getmars.dev: no Olympus Mons art, no terminal-voice styling.
   GNOME, Xfce, COSMIC and Hyprland keep their current looks.
+- **Logo: the owner's planet (owner decision 2026-12-21)**: orange planet, red crescent and moon, redrawn from fitted circles by scripts/logo.py (source.png kept for reference; a bolder drawing for 16-24 px); the palette is re-seeded from its orange (was ember #e76b36), so primary moves from #ffb08a to #ffb599.
 - **Alacritty is Plasma's default terminal (owner decision 2026-12-21)**: dock, Ctrl+Alt+T and kdeglobals point to it, styled like Konsole (/etc/xdg/alacritty/alacritty.toml); Konsole stays installed as the fallback.
 - **License: MIT**, copied from the sibling KilnLinuxArch project (same contributors).
 - **One Go dependency: BurntSushi/toml** (stdlib has no TOML; spec requires TOML).

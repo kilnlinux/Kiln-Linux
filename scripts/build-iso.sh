@@ -64,6 +64,12 @@ grep -rlE '@(DISTRO_[A-Z_]+|ACCENT|ON_ACCENT|BG|FG)(_HEX|_RGB)?@' "$stage" | xar
 root=$stage/airootfs
 install -Dm644 branding/logo/logo.txt "$root/usr/share/${DISTRO_ID}/logo"
 install -Dm644 branding/logo/kiln.svg "$root/usr/share/icons/hicolor/scalable/apps/${DISTRO_ID}.svg"
+# Small sizes get the drawing with a wider gap and larger moon (scripts/logo.py).
+for s in 16 22 24; do
+    install -Dm644 branding/logo/kiln-small.svg "$root/usr/share/icons/hicolor/${s}x${s}/apps/${DISTRO_ID}.svg"
+done
+# For tools that look up os-release LOGO in /usr/share/pixmaps rather than the icon theme.
+install -Dm644 branding/logo/kiln.svg "$root/usr/share/pixmaps/${DISTRO_ID}.svg"
 # Applied by airootfs/etc/pacman.d/hooks/os-release.hook (filesystem owns /usr/lib/os-release).
 cat > "$root/usr/share/${DISTRO_ID}/os-release" <<OS
 NAME="${DISTRO_PRETTY_NAME}"
