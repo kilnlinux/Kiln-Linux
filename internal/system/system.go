@@ -62,9 +62,11 @@ func InstalledSize(pkgs []string) (int64, error) {
 	return int64(total), nil
 }
 
+// run shows a tool's progress on stderr, never stdout: kilnctl's stdout carries
+// only its own output, so --json stays parseable on real (non-dry-run) runs.
 func run(name string, args ...string) error {
 	cmd := exec.Command(name, args...)
-	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
+	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stderr, os.Stderr
 	if err := cmd.Run(); err != nil {
 		return fmt.Errorf("%s %s: %w", name, strings.Join(args, " "), err)
 	}
