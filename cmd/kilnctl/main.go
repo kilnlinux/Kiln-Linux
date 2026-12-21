@@ -366,6 +366,23 @@ func moduleDisable(set map[string]*modules.Module, st modules.State, id string) 
 	if err != nil {
 		return refused{err}
 	}
+	// Something the user installed later may need a package this module
+	// installed; pacman would then refuse the whole removal, so keep it.
+	installed, err := system.Installed()
+	if err != nil {
+		return err
+	}
+	var present []string
+	for _, p := range plan.Remove {
+		if installed[p] {
+			present = append(present, p)
+		}
+	}
+	reqBy, err := system.RequiredBy(present)
+	if err != nil {
+		return err
+	}
+	plan.KeepRequired(installed, reqBy)
 	out := struct {
 		*modules.DisablePlan
 		DryRun bool `json:"dry_run"`
@@ -373,7 +390,7 @@ func moduleDisable(set map[string]*modules.Module, st modules.State, id string) 
 	if err := emit(out, func() {
 		fmt.Printf("Disable module: %s\n", id)
 		fmt.Printf("Remove:         %s\n", orNone(plan.Remove))
-		fmt.Printf("Keep:           %s (protected or used by another module)\n", orNone(plan.Keep))
+		fmt.Printf("Keep:           %s (protected, or still needed by another module or package)\n", orNone(plan.Keep))
 		fmt.Printf("Stop services:  %s\n", orNone(plan.Services))
 		fmt.Println("Packages you had before enabling this module are never removed.")
 	}); err != nil {
@@ -392,6 +409,10 @@ func moduleDisable(set map[string]*modules.Module, st modules.State, id string) 
 		return err
 	}
 	if err := system.Remove(plan.Remove); err != nil {
+		// Leave the module as it was: still enabled in state, services back on.
+		if serr := system.EnableServices(plan.Services); serr != nil {
+			return fmt.Errorf("%w; restarting services also failed: %v", err, serr)
+		}
 		return err
 	}
 	delete(st.Enabled, id)

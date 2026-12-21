@@ -198,7 +198,7 @@ func PlanEnable(set map[string]*Module, st State, id string, installed map[strin
 type DisablePlan struct {
 	Module string   `json:"module"`
 	Remove []string `json:"remove"` // packages this module installed and nobody else needs
-	Keep   []string `json:"keep"`   // owned but kept: protected or needed by another enabled module
+	Keep   []string `json:"keep"`   // owned but kept: protected, needed by another enabled module, or required by another installed package
 	// shortcut: kept packages are not handed over to the module that needs them, so they
 	// stay installed after that module is disabled too; track shared ownership if users complain.
 	Services []string `json:"services"` // to disable: not used by another enabled module
@@ -255,6 +255,36 @@ func PlanDisable(set map[string]*Module, st State, id string) (*DisablePlan, err
 		}
 	}
 	return p, nil
+}
+
+// KeepRequired moves to Keep every package in Remove that some installed
+// package outside Remove still depends on (requiredBy is pacman's "Required
+// By"), because pacman -Rs refuses the whole transaction if one target is
+// still required. Packages already gone are dropped, since pacman also
+// refuses unknown targets. Repeats until stable: keeping one package keeps
+// what it depends on too.
+func (p *DisablePlan) KeepRequired(installed map[string]bool, requiredBy map[string][]string) {
+	remove := map[string]bool{}
+	for _, pkg := range p.Remove {
+		if installed[pkg] {
+			remove[pkg] = true
+		}
+	}
+	for changed := true; changed; {
+		changed = false
+		for pkg := range remove {
+			for _, r := range requiredBy[pkg] {
+				if !remove[r] {
+					delete(remove, pkg)
+					p.Keep = append(p.Keep, pkg)
+					changed = true
+					break
+				}
+			}
+		}
+	}
+	p.Remove = slices.DeleteFunc(p.Remove, func(pkg string) bool { return !remove[pkg] })
+	sort.Strings(p.Keep)
 }
 
 // MissingPaths returns validation paths that do not exist.
