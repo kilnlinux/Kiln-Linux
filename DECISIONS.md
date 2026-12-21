@@ -110,6 +110,11 @@
   translucent with KWin blur; Konsole translucent; lock screen on the Kiln
   wallpaper. General style only: no other distribution's artwork, icons or
   wording. Applies to new users (the global theme's layout script).
+- **Kiln Welcome: tour over a 3D Mars (2026-12-20)**: six slides, each turning
+  the globe to a named landmark. The globe is a fragment shader over NASA /
+  JPL / USGS's public-domain Viking colour mosaic (4096×2048, 2.2 MB, in the
+  binary's resources) rather than Qt Quick 3D, which would add a 22 MB
+  dependency for one sphere. Polar landmarks avoided: the map is smeared there.
 - **License: MIT**, copied from the sibling KilnLinuxArch project (same contributors).
 - **One Go dependency: BurntSushi/toml** (stdlib has no TOML; spec requires TOML).
 - **Installer: Calamares 3.4.2, built from the AUR PKGBUILD** (`packages/calamares`,

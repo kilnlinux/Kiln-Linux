@@ -1,0 +1,78 @@
+# Kiln boot menu for GRUB 2. Colours and type follow the SDDM login screen
+# (branding/sddm/kiln/Main.qml), so boot flows into login without a jump.
+# scripts/install-theme.sh renders the background, mark, selection and fonts.
+# Sizes are pixels at 1080p: GRUB does not scale fonts (GRUB_GFXMODE asks for 1920x1080).
+title-text: ""
+desktop-image: "background.png"
+desktop-image-scale-method: "crop"
+desktop-color: "#090807"
+message-font: "Instrument Sans Regular 18"
+message-color: "#f5f0e9"
+message-bg-color: "#090807"
+
++ image {
+    left = 8%
+    top = 12%
+    file = "mark.png"
+}
++ label {
+    left = 8%+68
+    top = 12%+12
+    width = 40%
+    height = 34
+    text = "@DISTRO_NAME@"
+    font = "Sora Regular 28"
+    color = "#f5f0e9"
+}
+
++ boot_menu {
+    left = 8%
+    top = 30%
+    width = 40%
+    height = 48%
+    item_font = "Instrument Sans Regular 22"
+    item_color = "#a79a91"
+    selected_item_font = "Instrument Sans Regular 22"
+    selected_item_color = "#f5f0e9"
+    item_height = 56
+    item_padding = 0
+    item_spacing = 6
+    icon_width = 0
+    icon_height = 0
+    item_icon_space = 0
+    selected_item_pixmap_style = "select_*.png"
+    scrollbar = false
+}
+
+# Countdown: a thin ember line and its text; both hide once a key is pressed.
++ progress_bar {
+    id = "__timeout__"
+    left = 8%
+    top = 82%
+    width = 40%
+    height = 2
+    fg_color = "#e76b36"
+    bg_color = "#2a2320"
+    border_color = "#2a2320"
+    show_text = false
+}
++ label {
+    id = "__timeout__"
+    left = 8%
+    top = 82%+14
+    width = 40%
+    height = 24
+    text = "Starting in %d s"
+    font = "Instrument Sans Regular 16"
+    color = "#a79a91"
+}
+
++ label {
+    left = 8%
+    top = 92%
+    width = 84%
+    height = 24
+    text = "Enter to start   ·   E to edit   ·   C for a command line"
+    font = "Instrument Sans Regular 16"
+    color = "#6f645d"
+}

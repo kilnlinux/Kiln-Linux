@@ -181,6 +181,8 @@ Kiln builds on other people's work, which keeps its own licence:
   derived from Arch and AUR packaging. `linux-kiln` is the Linux kernel (GPL-2.0).
 - **Calamares** installer (GPL-3.0-or-later).
 - **KDE Plasma**, **Kirigami** and **Breeze**, which Kiln themes but does not modify.
+- **Mars globe** in Kiln Welcome: the Viking MDIM 2.1 colour mosaic by
+  NASA / JPL / USGS (public domain), reduced to 4096×2048.
 - **Sora** and **Instrument Sans** fonts in the login screen theme, under the
   SIL Open Font License (licence texts in `branding/sddm/kiln/fonts/`).
 

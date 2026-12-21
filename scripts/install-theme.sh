@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Install the Mars desktop theme into a staged archiso profile: wallpapers, a
 # Plasma global theme and colour scheme, Konsole colours, window borders, the
-# Kiln SDDM login screen, and the installer and BIOS boot backgrounds. Called by build-iso.sh as: install-theme.sh <profile> <accent r,g,b>
+# Kiln SDDM login screen, the installer and BIOS boot backgrounds, and the installed
+# system's GRUB theme. Called by build-iso.sh as: install-theme.sh <profile> <accent r,g,b>
 # Only adds files no package owns, so pacman never conflicts with them.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -10,6 +11,7 @@ root=$stage/airootfs
 # shellcheck source=../branding/branding.env
 . branding/branding.env
 command -v rsvg-convert >/dev/null || { echo "install-theme: rsvg-convert missing (pacman -S librsvg)" >&2; exit 1; }
+command -v grub-mkfont >/dev/null || { echo "install-theme: grub-mkfont missing (pacman -S grub freetype2)" >&2; exit 1; }
 
 default=mars                         # default wallpaper, by file name in branding/wallpapers
 lnf=org.${DISTRO_ID}.desktop         # Plasma global theme id
@@ -129,3 +131,29 @@ shrink "$root/etc/calamares/branding/kiln/slide.png" 1280 720
 
 # BIOS boot menu background: syslinux needs exactly 640x480.
 shrink "$stage/syslinux/splash.png" 640 480
+
+# Installed system's GRUB menu: branding/grub/kiln, turned on by the installer's postinstall.
+# GRUB reads only its own PF2 fonts, made here from the login screen's fonts.
+grub=$root/usr/share/grub/themes/$DISTRO_ID
+install -d "$grub"
+sed "s|@DISTRO_NAME@|$DISTRO_PRETTY_NAME|g" branding/grub/kiln/theme.txt > "$grub/theme.txt"
+shrink "$grub/wallpaper.png" 1920 1080
+# Darken toward the left where the menu sits, as the login screen does.
+printf '<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080"><defs><linearGradient id="g"><stop offset="0" stop-color="#090807" stop-opacity="0.94"/><stop offset="0.5" stop-color="#090807" stop-opacity="0.66"/><stop offset="1" stop-color="#090807" stop-opacity="0.2"/></linearGradient></defs><image href="wallpaper.png" width="1920" height="1080"/><rect width="1920" height="1080" fill="url(#g)"/></svg>' > "$grub/.bg.svg"
+rsvg-convert "$grub/.bg.svg" -o "$grub/background.png"
+rm -f "$grub/.bg.svg" "$grub/wallpaper.png"
+rsvg-convert -h 52 branding/logo/mark-light.svg -o "$grub/mark.png"
+# Selected entry: a basalt plate with an ember edge on the left (9-slice). The left
+# slices are 24 px wide: GRUB puts the text right after them, so they are its indent.
+plate='<rect width="24" height="4" fill="#211b18" fill-opacity="0.85"/>'
+for s in n c s ne e se; do
+    printf '<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4">%s</svg>' "$plate" | rsvg-convert -o "$grub/select_$s.png"
+done
+for s in nw w sw; do
+    printf '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="4">%s<rect width="3" height="4" fill="#e76b36"/></svg>' "$plate" | rsvg-convert -o "$grub/select_$s.png"
+done
+glyphs=0x20-0x7E,0xA0-0x17F,0x2010-0x2027
+grub-mkfont -r "$glyphs" -s 28 -o "$grub/sora-28.pf2" branding/sddm/kiln/fonts/sora.woff2
+for size in 16 18 22; do
+    grub-mkfont -r "$glyphs" -s "$size" -o "$grub/instrument-sans-$size.pf2" branding/sddm/kiln/fonts/instrument-sans.woff2
+done

@@ -58,6 +58,13 @@ if pacman -Qq linux-kiln &>/dev/null; then
     fi
 fi
 
+# Kiln boot menu theme (scripts/install-theme.sh). grub-mkconfig sources this file, so these later lines win.
+cat >> /etc/default/grub <<'EOF'
+GRUB_THEME="/usr/share/grub/themes/@DISTRO_ID@/theme.txt"
+GRUB_GFXMODE="1920x1080,auto"
+GRUB_TERMINAL_OUTPUT="gfxterm"
+EOF
+
 # Extra desktops may be added by the installer; start new users in Plasma.
 # SDDM then remembers each user's last session.
 install -d -o sddm -g sddm /var/lib/sddm

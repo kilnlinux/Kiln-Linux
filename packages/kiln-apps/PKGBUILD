@@ -12,7 +12,7 @@ license=('MIT')
 # fakeroot: checkupdates (pacman-contrib) needs it for the update check.
 depends=('qt6-base' 'qt6-declarative' 'kirigami' 'qqc2-desktop-style' 'polkit'
          'pacman-contrib' 'fakeroot' 'libnotify')
-makedepends=('cmake' 'ninja' 'go')
+makedepends=('cmake' 'ninja' 'go' 'qt6-shadertools')
 
 build() {
   cd "$startdir/kiln"
