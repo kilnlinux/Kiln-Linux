@@ -12,6 +12,7 @@ root=$stage/airootfs
 . branding/branding.env
 command -v rsvg-convert >/dev/null || { echo "install-theme: rsvg-convert missing (pacman -S librsvg)" >&2; exit 1; }
 command -v grub-mkfont >/dev/null || { echo "install-theme: grub-mkfont missing (pacman -S grub freetype2)" >&2; exit 1; }
+command -v python3 >/dev/null || { echo "install-theme: python3 missing (pacman -S python)" >&2; exit 1; }
 
 default=mars                         # default wallpaper, by file name in branding/wallpapers
 lnf=org.${DISTRO_ID}.desktop         # Plasma global theme id
@@ -54,8 +55,8 @@ colors=$(sed -e "s|@ACCENT_RGB@|$accent_rgb|g" -e "s|@DISTRO_SHORT@|$DISTRO_NAME
 install -d "$root/usr/share/color-schemes"
 printf '%s\n' "$colors" > "$root/usr/share/color-schemes/$scheme.colors"
 {
-    printf '\n[KDE]\nLookAndFeelPackage=%s\n\n[Icons]\nTheme=breeze-dark\n\n' "$lnf"
-    # every group but [General]: the AccentColor one is already in kdeglobals
+    printf '\n[KDE]\nLookAndFeelPackage=%s\nwidgetStyle=kvantum\n\n[Icons]\nTheme=breeze-dark\n\n' "$lnf"
+    # every group but [General]: kdeglobals already has its own [General]
     printf '%s\n' "$colors" | awk '/^\[/{skip=($0=="[General]")} !skip'
     printf '\n[General]\nColorScheme=%s\n' "$scheme"
 } >> "$root/etc/xdg/kdeglobals"
@@ -71,7 +72,7 @@ printf '{"KPackageStructure":"Plasma/LookAndFeel","KPlugin":{"Id":"%s","Name":"%
     "$lnf" "$DISTRO_NAME" "$DISTRO_NAME" "$DISTRO_PRETTY_NAME" > "$g/metadata.json"
 cat > "$g/contents/defaults" <<EOF
 [kdeglobals][KDE]
-widgetStyle=Breeze
+widgetStyle=kvantum
 
 [kdeglobals][General]
 ColorScheme=$scheme
@@ -136,6 +137,10 @@ printf '[Desktop Entry]\nDefaultProfile=%s.profile\n' "$DISTRO_NAME" > "$root/et
 
 # Window borders (Breeze decoration settings).
 install -m644 branding/plasma/kwinrc branding/plasma/breezerc "$root/etc/xdg/"
+# Qt Widgets style: the KilnM3 Kvantum theme, generated from the palette (scripts/kvantum.py).
+python3 scripts/kvantum.py "$root/usr/share/Kvantum/KilnM3"
+install -d "$root/etc/xdg/Kvantum"
+printf '[General]\ntheme=KilnM3\n' > "$root/etc/xdg/Kvantum/kvantum.kvconfig"
 # Lock screen: the default wallpaper too, not Breeze's.
 printf '[Greeter][Wallpaper][org.kde.image][General]\nImage=file://%s\n' "$default_path" > "$root/etc/xdg/kscreenlockerrc"
 
