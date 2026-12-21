@@ -22,8 +22,8 @@ Rectangle {
     // Palette (scripts/palette.py and the approved Kiln look).
     readonly property color text1: "#fff4ee"
     readonly property color text2: "#d6b8ac"
-    readonly property color primary: "#ffb08a"
-    readonly property color textOnPrimary: "#3d1407"
+    readonly property color primary: "#ffb599"
+    readonly property color textOnPrimary: "#5a1b00"
     readonly property color primaryContainer: Qt.rgba(1, 0.63, 0.47, 0.24)
     readonly property color fill: Qt.rgba(1, 0.94, 0.91, 0.07)        // fields, chips
     readonly property color outline: Qt.rgba(1, 0.82, 0.75, 0.22)
@@ -100,6 +100,25 @@ Rectangle {
             saturation: -0.1
             maskEnabled: true
             maskSource: cardMask
+        }
+    }
+
+    // Logo and name, top left (theme.conf: logo, productName).
+    Row {
+        anchors { left: parent.left; top: parent.top; margins: 32 * root.u }
+        spacing: 10 * root.u
+        Image {
+            anchors.verticalCenter: parent.verticalCenter
+            source: config.logo !== undefined ? config.logo : ""
+            width: 30 * root.u
+            height: width
+            sourceSize { width: width * 2; height: height * 2 }
+        }
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: config.productName !== undefined ? config.productName : ""
+            color: root.text1
+            font { family: root.sans; pixelSize: 17 * root.u; weight: Font.DemiBold }
         }
     }
 

@@ -83,5 +83,5 @@ terminal-border: "0"
     height = 24
     text = "Enter to start   ·   E to edit   ·   C for a command line"
     font = "Instrument Sans Regular 16"
-    color = "#81746f"
+    color = "#817470"
 }

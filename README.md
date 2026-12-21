@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="branding/logo/kiln.svg" width="112" alt="Kiln logo: a K with an ember half-sun">
+<img src="branding/logo/kiln.svg" width="112" alt="Kiln logo: an orange planet with a red crescent and a small moon">
 
 # Kiln Linux
 

@@ -1,14 +1,14 @@
 // Kiln Linux fastfetch defaults. ~/.config/fastfetch/config.jsonc overrides.
-// The logo is the Kiln K mark in ASCII (branding/logo/logo.txt): $1 the K, $2 the ember sun.
+// The logo in ASCII (branding/logo/logo.txt, scripts/logo.py): $1 the orange planet, $2 the red crescent and moon.
 {
   "logo": {
     "type": "file",
     "source": "/usr/share/@DISTRO_ID@/logo",
-    "color": { "1": "38;2;245;240;233", "2": "38;2;231;107;54" },
+    "color": { "1": "38;2;249;76;1", "2": "38;2;207;7;20" },
     "padding": { "right": 3 }
   },
   "display": {
-    "color": { "keys": "38;2;231;107;54", "title": "38;2;231;107;54" }
+    "color": { "keys": "38;2;255;181;153", "title": "38;2;249;76;1" }
   },
   // A config file replaces fastfetch's defaults, so list the modules.
   "modules": [
