@@ -1,0 +1,8 @@
+# System defaults for KDE global shortcuts (a user's ~/.config/kglobalshortcutsrc
+# overrides them). Ctrl+Alt+T opens Alacritty, Kiln's default terminal; Konsole's
+# desktop file asks for the same keys, so its claim is cleared here.
+[services][Alacritty.desktop]
+_launch=Ctrl+Alt+T
+
+[services][org.kde.konsole.desktop]
+_launch=none

@@ -35,7 +35,7 @@ tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", [
     "applications:org.kde.dolphin.desktop",
     "applications:firefox.desktop",
-    "applications:org.kde.konsole.desktop",
+    "applications:Alacritty.desktop",
     "applications:kiln-hub.desktop",
     "applications:systemsettings.desktop"
 ].join(","));
