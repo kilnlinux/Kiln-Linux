@@ -15,7 +15,7 @@ strings:
     shortVersion: rolling
     versionedName: "@DISTRO_NAME@ @DISTRO_CODENAME@"
     shortVersionedName: "@DISTRO_NAME@ @DISTRO_CODENAME@"
-    bootloaderEntryName: "@DISTRO_NAME@"
+    bootloaderEntryName: "@DISTRO_SHORT_NAME@"   # GRUB_DISTRIBUTOR; grub-mkconfig adds " Linux"
     productUrl: "@DISTRO_HOME_URL@"
     supportUrl: "@DISTRO_BUG_URL@"
     knownIssuesUrl: "@DISTRO_BUG_URL@"

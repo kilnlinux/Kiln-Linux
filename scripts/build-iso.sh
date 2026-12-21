@@ -55,7 +55,7 @@ sed -i "/^\[core\]/i [kiln]\nSigLevel = Optional TrustAll\nServer = file://$PWD/
 # Render branding placeholders (@DISTRO_NAME@, @ACCENT@, @ACCENT_HEX@ = without '#', ...).
 h=${DISTRO_ACCENT#\#}; accent_rgb="$((16#${h:0:2})),$((16#${h:2:2})),$((16#${h:4:2}))"
 grep -rlE '@(DISTRO_[A-Z_]+|ACCENT|ON_ACCENT|BG|FG)(_HEX|_RGB)?@' "$stage" | xargs -r sed -i \
-  -e "s|@DISTRO_NAME@|${DISTRO_PRETTY_NAME}|g" -e "s|@DISTRO_ID@|${DISTRO_ID}|g" \
+  -e "s|@DISTRO_NAME@|${DISTRO_PRETTY_NAME}|g" -e "s|@DISTRO_SHORT_NAME@|${DISTRO_NAME}|g" -e "s|@DISTRO_ID@|${DISTRO_ID}|g" \
   -e "s|@DISTRO_CODENAME@|${DISTRO_CODENAME}|g" \
   -e "s|@DISTRO_HOME_URL@|${DISTRO_HOME_URL}|g" -e "s|@DISTRO_BUG_URL@|${DISTRO_BUG_URL}|g" \
   -e "s|@ON_ACCENT@|${DISTRO_ON_ACCENT}|g" \
