@@ -8,6 +8,8 @@ cd "$(dirname "$0")/.."
 chroot=build/chroot
 repo=repo/x86_64
 mkdir -p build "$repo"
+# build/ itself (not its contents) stays the invoking user's: `make run` creates build/vm here.
+[[ -z ${SUDO_UID:-} ]] || chown "$SUDO_UID:$SUDO_GID" build
 
 # A chroot whose files lost root ownership (an earlier build-iso.sh chowned it)
 # has a broken sudo; start over.

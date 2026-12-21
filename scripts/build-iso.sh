@@ -10,6 +10,8 @@ cd "$(dirname "$0")/.."
 stage=build/profile
 rm -rf "$stage" build/work
 mkdir -p build out
+# build/ itself (not its contents) stays the invoking user's: `make run` creates build/vm here.
+[[ -z ${SUDO_UID:-} ]] || chown "$SUDO_UID:$SUDO_GID" build
 cp -a archiso "$stage"
 cp branding/branding.env "$stage/"
 # linux-kiln takes an hour or more to build (sudo make packages ONLY=linux-kiln).
