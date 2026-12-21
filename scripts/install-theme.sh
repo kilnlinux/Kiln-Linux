@@ -36,6 +36,9 @@ done
 default_img=$(find "$root/usr/share/wallpapers/${DISTRO_NAME}-$default/contents/images" -name '*.png' | head -1)
 [[ -n $default_img ]] || { echo "install-theme: default wallpaper '$default' not found" >&2; exit 1; }
 default_path=${default_img#"$root"}
+# Stable name for the default wallpaper, used by Kiln Welcome's background.
+install -d "$root/usr/share/$DISTRO_ID"
+ln -sf "$default_path" "$root/usr/share/$DISTRO_ID/background.png"
 
 # Colour scheme, also written into /etc/xdg/kdeglobals: KDE apps read colours
 # from kdeglobals, the scheme file only names them in System Settings.
