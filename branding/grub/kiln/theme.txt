@@ -5,10 +5,10 @@
 title-text: ""
 desktop-image: "background.png"
 desktop-image-scale-method: "crop"
-desktop-color: "#090807"
+desktop-color: "#1c110b"
 message-font: "Instrument Sans Regular 18"
-message-color: "#f5f0e9"
-message-bg-color: "#090807"
+message-color: "#fff4ee"
+message-bg-color: "#1c110b"
 # Editor and command line (E, C): Unifont is GRUB's own unicode.pf2, loaded by grub-mkconfig.
 terminal-font: "Unifont Regular 16"
 terminal-box: "terminal_*.png"
@@ -30,7 +30,7 @@ terminal-border: "0"
     height = 34
     text = "@DISTRO_NAME@"
     font = "Sora Regular 28"
-    color = "#f5f0e9"
+    color = "#fff4ee"
 }
 
 + boot_menu {
@@ -39,9 +39,9 @@ terminal-border: "0"
     width = 40%
     height = 48%
     item_font = "Instrument Sans Regular 22"
-    item_color = "#a79a91"
+    item_color = "#d6b8ac"
     selected_item_font = "Instrument Sans Regular 22"
-    selected_item_color = "#f5f0e9"
+    selected_item_color = "#fff4ee"
     item_height = 56
     item_padding = 0
     item_spacing = 6
@@ -73,7 +73,7 @@ terminal-border: "0"
     height = 24
     text = "Starting in %d s"
     font = "Instrument Sans Regular 16"
-    color = "#a79a91"
+    color = "#d6b8ac"
 }
 
 + label {
@@ -83,5 +83,5 @@ terminal-border: "0"
     height = 24
     text = "Enter to start   ·   E to edit   ·   C for a command line"
     font = "Instrument Sans Regular 16"
-    color = "#6f645d"
+    color = "#81746f"
 }

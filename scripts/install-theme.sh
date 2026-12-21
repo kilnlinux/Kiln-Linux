@@ -148,27 +148,27 @@ grub=$root/usr/share/grub/themes/$DISTRO_ID
 install -d "$grub"
 sed "s|@DISTRO_NAME@|$DISTRO_PRETTY_NAME|g" branding/grub/kiln/theme.txt > "$grub/theme.txt"
 shrink "$grub/wallpaper.png" 1920 1080
-# Darken toward the left where the menu sits, as the login screen does.
-printf '<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080"><defs><linearGradient id="g"><stop offset="0" stop-color="#090807" stop-opacity="0.94"/><stop offset="0.5" stop-color="#090807" stop-opacity="0.66"/><stop offset="1" stop-color="#090807" stop-opacity="0.2"/></linearGradient></defs><image href="wallpaper.png" width="1920" height="1080"/><rect width="1920" height="1080" fill="url(#g)"/></svg>' > "$grub/.bg.svg"
+# Darken toward the left where the menu sits (palette surface, neutral tone 6).
+printf '<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080"><defs><linearGradient id="g"><stop offset="0" stop-color="#1c110b" stop-opacity="0.94"/><stop offset="0.5" stop-color="#1c110b" stop-opacity="0.66"/><stop offset="1" stop-color="#1c110b" stop-opacity="0.2"/></linearGradient></defs><image href="wallpaper.png" width="1920" height="1080"/><rect width="1920" height="1080" fill="url(#g)"/></svg>' > "$grub/.bg.svg"
 rsvg-convert "$grub/.bg.svg" -o "$grub/background.png"
 rm -f "$grub/.bg.svg" "$grub/wallpaper.png"
 rsvg-convert -h 52 branding/logo/mark-light.svg -o "$grub/mark.png"
-# Selected entry: a basalt plate with an ember edge on the left (9-slice). The left
+# Selected entry: a surface plate with a primary edge on the left (9-slice). The left
 # slices are 24 px wide: GRUB puts the text right after them, so they are its indent.
-plate='<rect width="24" height="4" fill="#211b18" fill-opacity="0.85"/>'
+plate='<rect width="24" height="4" fill="#231916" fill-opacity="0.85"/>'
 for s in n c s ne e se; do
     printf '<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4">%s</svg>' "$plate" | rsvg-convert -o "$grub/select_$s.png"
 done
 for s in nw w sw; do
-    printf '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="4">%s<rect width="3" height="4" fill="#e76b36"/></svg>' "$plate" | rsvg-convert -o "$grub/select_$s.png"
+    printf '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="4">%s<rect width="3" height="4" fill="#ffb08a"/></svg>' "$plate" | rsvg-convert -o "$grub/select_$s.png"
 done
 # Countdown line (see theme.txt): 2 px top edges, transparent centres.
 px() { printf '<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2"><rect width="2" height="2" fill="%s" fill-opacity="%s"/></svg>' "$1" "$2" | rsvg-convert -o "$grub/$3"; }
-px '#f5f0e9' 0.14 bar_n.png; px '#e76b36' 1 highlight_n.png
+px '#fff4ee' 0.14 bar_n.png; px '#ffb08a' 1 highlight_n.png
 px '#000000' 0 bar_c.png; px '#000000' 0 highlight_c.png
 # Editor and command line: a dark plate with a 2 px hairline.
-for s in nw n ne w e sw s se; do px '#f5f0e9' 0.14 "terminal_$s.png"; done
-px '#090807' 0.92 terminal_c.png
+for s in nw n ne w e sw s se; do px '#fff4ee' 0.14 "terminal_$s.png"; done
+px '#1c110b' 0.92 terminal_c.png
 glyphs=0x20-0x7E,0xA0-0x17F,0x2010-0x2027
 grub-mkfont -r "$glyphs" -s 28 -o "$grub/sora-28.pf2" branding/sddm/kiln/fonts/sora.woff2
 for size in 16 18 22; do

@@ -1,22 +1,23 @@
-# Kiln Mars terminal colours (Konsole), from the Kiln website palette.
+# Kiln Mars terminal colours (Konsole): neutrals from the Material 3 palette
+# (scripts/palette.py), ANSI hues from the Kiln website palette.
 
 [Background]
-Color=23,19,17
+Color=28,17,11
 
 [BackgroundFaint]
-Color=23,19,17
+Color=28,17,11
 
 [BackgroundIntense]
-Color=33,27,24
+Color=35,25,22
 
 [Color0]
-Color=33,27,24
+Color=35,25,22
 
 [Color0Faint]
-Color=25,20,18
+Color=28,17,11
 
 [Color0Intense]
-Color=74,63,57
+Color=80,68,64
 
 [Color1]
 Color=198,80,46
@@ -25,7 +26,7 @@ Color=198,80,46
 Color=120,52,32
 
 [Color1Intense]
-Color=231,107,54
+Color=255,140,91
 
 [Color2]
 Color=143,174,107
@@ -73,22 +74,22 @@ Color=72,106,102
 Color=148,199,191
 
 [Color7]
-Color=201,190,180
+Color=214,184,172
 
 [Color7Faint]
-Color=128,120,114
+Color=129,116,111
 
 [Color7Intense]
-Color=245,240,233
+Color=255,244,238
 
 [Foreground]
-Color=245,240,233
+Color=255,244,238
 
 [ForegroundFaint]
-Color=167,154,145
+Color=214,184,172
 
 [ForegroundIntense]
-Color=255,250,244
+Color=255,255,255
 
 [General]
 Blur=true

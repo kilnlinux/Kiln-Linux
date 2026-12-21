@@ -1,3 +1,5 @@
 [General]
 AccentColor=@ACCENT_RGB@
 LastUsedCustomAccentColor=@ACCENT_RGB@
+# The accent is the Kiln palette's primary, not taken from the wallpaper.
+accentColorFromWallpaper=false
