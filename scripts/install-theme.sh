@@ -26,7 +26,13 @@ for src in branding/wallpapers/*.svg branding/wallpapers/*.png; do
     dir=$root/usr/share/wallpapers/$id/contents/images
     install -d "$dir"
     if [[ $src == *.svg ]]; then
-        rsvg-convert -w 3840 -h 2160 "$src" -o "$dir/3840x2160.png"
+        # Rendering a 4K SVG takes seconds; reuse the last render while the SVG is unchanged.
+        cached=build/cache/wallpapers/$(sha256sum "$src" | cut -c1-16)-3840x2160.png
+        if [[ ! -s $cached ]]; then
+            install -d build/cache/wallpapers
+            rsvg-convert -w 3840 -h 2160 "$src" -o "$cached.tmp" && mv "$cached.tmp" "$cached"
+        fi
+        install -m644 "$cached" "$dir/3840x2160.png"
     else
         size=$(file -b "$src" | grep -Eo '[0-9]+ x [0-9]+' | head -1 | tr -d ' ')
         [[ -n $size ]] || { echo "install-theme: cannot read size of $src" >&2; exit 1; }
