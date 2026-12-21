@@ -36,6 +36,8 @@
 - Desktops page (netinstall) + packages step, untested. Frozen: both are
   commented out in calamares/settings.conf until a Plasma install passes end
   to end. Definitions and themes stay in the repo; unfreeze by uncommenting.
+- 2026-12-21: the Plasma-only install passed (see Live ISO). Still frozen
+  until the owner decides to unfreeze.
 
 ## Mars theme (2026-12-20)
 - install-theme.sh dry-run into a scratch profile: all files placed, previews
@@ -59,11 +61,22 @@
 - Next run failed at packages: `pacman -Sy` in the chroot had no mirrors and no
   DNS. Fixed with shellprocess@netsetup.
 - 2026-12-21: full install in QEMU (UEFI) passed; reboot, SDDM login and
-  `pacman -Syu` against core, extra and the published [kiln] work.
+  `pacman -Syu` against core, extra and the published [kiln] work. That run
+  predates the shellprocess@session step.
+- 2026-12-21, kiln-test ISO (ec383bc), owner's QEMU run (UEFI): the next
+  install had failed at shellprocess@session ("Missing variables are:
+  n,n,f,f,s,s": Calamares expands $name in shellprocess commands); fixed by
+  moving the logic to /usr/local/lib/installer/set-session. With that, the
+  install passed and the installed system boots to Plasma. Checked by the
+  owner: no `live` user (`getent passwd live` empty, /home has only the
+  created user), `passwd -S root` shows L, Alacritty works, theme approved.
+- Not reported on that run: keyboard layout, `sudo`, `pacman -Syu`, the
+  SDDM default session file, the new logo in each place, Kiln Hub blur.
 
 ## Not verified
 - Install on real hardware, BIOS boot, LUKS.
-- Real (non-dry-run) module enable/disable.
+- Real (non-dry-run) module enable/disable, including from Kiln Hub via
+  pkexec (test pending: enable then disable bluetooth on the installed VM).
 
 ## Known issues / limits
 - A package shared by two modules stays installed after both are disabled

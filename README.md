@@ -58,8 +58,8 @@ Honest status, updated with every change. Details are in [PROGRESS.md](PROGRESS.
 | Kiln Hub, Kiln Welcome | ✅ Run on the live ISO |
 | Mars theme: colours, login screen, wallpapers | ✅ Seen on the live ISO |
 | Power profiles (`kilnctl profile`) | 🚧 Tested on a dev machine, not yet on the ISO |
-| Graphical installer (Calamares) | ✅ Installs to disk in QEMU (UEFI); reboot, login and `pacman -Syu` work. Not yet on real hardware, BIOS or LUKS |
-| Extra desktops in the installer (GNOME, Xfce, COSMIC, Hyprland, …) | ⏸️ Frozen: installer offers Plasma only until a Plasma install passes |
+| Graphical installer (Calamares) | ✅ Installs to disk in QEMU (UEFI), last passed 2026-12-21; boots to Plasma with no live-session user left behind. Not yet on real hardware, BIOS or LUKS |
+| Extra desktops in the installer (GNOME, Xfce, COSMIC, Hyprland, …) | ⏸️ Frozen: installer offers Plasma only. The Plasma install now passes; unfreezing is pending |
 | `linux-kiln` performance kernel | 🚧 Optional; needs the Kiln repository |
 | Signed `[kiln]` package repository and update notifications | 🚧 Built and tested locally; not published yet |
 | Btrfs snapshots and boot-to-snapshot recovery | ⏳ Planned |
