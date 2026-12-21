@@ -28,7 +28,7 @@ images:
 style:
     SidebarBackground: "@BG@"
     SidebarText: "@FG@"
-    SidebarTextCurrent: "@FG@"
+    SidebarTextCurrent: "@ON_ACCENT@"
     SidebarBackgroundCurrent: "@ACCENT@"
 
 slideshow: "show.qml"

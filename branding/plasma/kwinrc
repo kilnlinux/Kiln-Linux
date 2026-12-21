@@ -1,4 +1,4 @@
-# Window borders: Breeze with no side borders, buttons on the right only.
+# Window borders: Breeze with no side borders, buttons on the right only; softer blur.
 # Title bar colours come from the colour scheme (header = window, so they blend in).
 [org.kde.kdecoration2]
 library=org.kde.breeze
@@ -7,3 +7,8 @@ BorderSize=None
 BorderSizeAuto=false
 ButtonsOnLeft=
 ButtonsOnRight=IAX
+
+# Glass: a softer blur than KWin's default behind translucent panels, menus and Konsole, without grain.
+[Effect-blur]
+BlurStrength=10
+NoiseStrength=0

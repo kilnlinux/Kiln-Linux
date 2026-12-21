@@ -10,3 +10,7 @@ ButtonSize=ButtonDefault
 DrawBackgroundGradient=false
 DrawBorderOnMaximizedWindows=false
 TitleAlignment=AlignCenter
+
+# Glass menus: Breeze blurs what is behind a translucent menu.
+[Style]
+MenuOpacity=80

@@ -1,3 +1,14 @@
 [General]
 AccentColor=@ACCENT_RGB@
 LastUsedCustomAccentColor=@ACCENT_RGB@
+# The accent is the Kiln palette's primary, not taken from the wallpaper.
+accentColorFromWallpaper=false
+# UI font: Instrument Sans (installed to /usr/share/fonts/kiln by install-theme.sh).
+# Latin only; fontconfig fills other scripts from Noto.
+font=Instrument Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+menuFont=Instrument Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+toolBarFont=Instrument Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+smallestReadableFont=Instrument Sans,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+
+[WM]
+activeFont=Instrument Sans,10,-1,5,500,0,0,0,0,0,0,0,0,0,0,1

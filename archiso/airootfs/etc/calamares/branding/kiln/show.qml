@@ -16,8 +16,8 @@ Presentation {
     }
     Rectangle {
         anchors.fill: parent
-        color: "#000000"
-        opacity: 0.45
+        color: "@BG@"
+        opacity: 0.5
         z: -1
     }
 

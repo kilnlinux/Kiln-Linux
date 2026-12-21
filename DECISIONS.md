@@ -64,8 +64,8 @@
   border settings. All colours come from the Kiln website palette. Panel style
   and icons stay Breeze: hundreds of SVGs to keep working across Plasma
   releases. Boot menu fonts Sora and Instrument Sans are bundled (OFL, from
-  the website's Fontsource packages; not in Arch); the login screen uses only
-  IBM Plex Sans from ttf-ibm-plex.
+  the website's Fontsource packages; not in Arch). Colours and the login
+  screen's font were replaced by the Kiln look (below).
 - **Kiln Hub on Kirigami (2026-12-20)**: rewritten from plain Qt Quick
   Controls to Kirigami (already on the ISO with qqc2-desktop-style), so it
   looks and behaves like Plasma's own apps. Sidebar pages (Apps, Modules,
@@ -144,6 +144,22 @@
   out: wallpaper, Waybar, mako and the polkit agent at login. Waybar, mako
   and kitty get Kiln configs in /etc/skel (kitty and mako also on other
   desktops). Bar labels are text, not icon glyphs: no Nerd Font is shipped.
+- **Kiln look: glass, minimal, Material 3 (owner decision 2026-12-21)**: one
+  style for Plasma, the login screen, Kiln Hub and Kiln Welcome, from an
+  approved Kiln Hub mockup. Glass: translucent surfaces with blur, solid tinted
+  when blur is unavailable (no compositor, SDDM's software renderer). Minimal:
+  sentence case, one typeface (Instrument Sans, now Plasma's UI font; Latin
+  only, other scripts fall back to Noto), no monospace labels or hairline rules.
+  Material 3: tonal palettes from the ember seed #e76b36 (scripts/palette.py,
+  CIELAB tones, no library; values committed), pill buttons and chips, rounded
+  cards. The accent is the palette's primary #ffb08a; Plasma's accent from the
+  wallpaper stays off so it cannot override the palette. Built only from what
+  Breeze and KWin offer: colour scheme, translucent Breeze menus, blur
+  strength. Breeze's window corner radius is fixed, so windows are not 28 px
+  round, and panel radius needs a Plasma style; both would need a custom KWin
+  effect or Plasma style, not built without the owner's go-ahead. Not an
+  imitation of getmars.dev: no Olympus Mons art, no terminal-voice styling.
+  GNOME, Xfce, COSMIC and Hyprland keep their current looks.
 - **License: MIT**, copied from the sibling KilnLinuxArch project (same contributors).
 - **One Go dependency: BurntSushi/toml** (stdlib has no TOML; spec requires TOML).
 - **Installer: Calamares 3.4.2, built from the AUR PKGBUILD** (`packages/calamares`,
