@@ -138,6 +138,12 @@
   an app: commit and push in its repository, then commit the new submodule
   pointer here. Kiln-Linux keeps only what is distro-wide: the kilnctl polkit
   policy and the update notifier.
+- **Hyprland with the Kiln look (2026-12-20)**: the Hyprland option keeps
+  upstream's example config (loaded with dofile, so keys and layouts follow
+  upstream) and adds Kiln colours, rounding, blur, and what upstream leaves
+  out: wallpaper, Waybar, mako and the polkit agent at login. Waybar, mako
+  and kitty get Kiln configs in /etc/skel (kitty and mako also on other
+  desktops). Bar labels are text, not icon glyphs: no Nerd Font is shipped.
 - **License: MIT**, copied from the sibling KilnLinuxArch project (same contributors).
 - **One Go dependency: BurntSushi/toml** (stdlib has no TOML; spec requires TOML).
 - **Installer: Calamares 3.4.2, built from the AUR PKGBUILD** (`packages/calamares`,

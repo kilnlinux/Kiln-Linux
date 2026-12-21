@@ -1,0 +1,14 @@
+# Kiln Mars notifications
+font=IBM Plex Sans 11
+background-color=#171311e8
+text-color=#f5f0e9
+border-color=#e76b36
+border-size=1
+border-radius=10
+padding=12
+margin=14
+default-timeout=6000
+
+[urgency=high]
+border-color=#ff5f4a
+default-timeout=0

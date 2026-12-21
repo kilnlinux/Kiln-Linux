@@ -1,0 +1,38 @@
+/* Kiln Mars: a thin translucent bar, ember for what is active. */
+* {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 12px;
+    border: none;
+    min-height: 0;
+}
+window#waybar {
+    background: rgba(9, 8, 7, 0.72);
+    color: #f5f0e9;
+    border-radius: 10px;
+    border: 1px solid rgba(245, 240, 233, 0.1);
+}
+#workspaces button {
+    color: #a79a91;
+    padding: 0 8px;
+    border-radius: 7px;
+    margin: 3px 1px;
+}
+#workspaces button.active {
+    color: #160d08;
+    background: #e76b36;
+}
+#workspaces button:hover {
+    background: rgba(245, 240, 233, 0.08);
+    color: #f5f0e9;
+}
+#clock {
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+#pulseaudio, #network, #battery, #tray {
+    color: #a79a91;
+    padding: 0 10px;
+}
+#battery.low:not(.charging) {
+    color: #ff5f4a;
+}
