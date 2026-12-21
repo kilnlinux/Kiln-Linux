@@ -81,7 +81,7 @@ ColorScheme=$scheme
 Theme=breeze-dark
 
 [plasmarc][Theme]
-name=default
+name=kiln-m3
 
 [Wallpaper]
 Image=${DISTRO_NAME}-$default
@@ -141,6 +141,9 @@ install -m644 branding/plasma/kwinrc branding/plasma/breezerc "$root/etc/xdg/"
 python3 scripts/kvantum.py "$root/usr/share/Kvantum/KilnM3"
 install -d "$root/etc/xdg/Kvantum"
 printf '[General]\ntheme=KilnM3\n' > "$root/etc/xdg/Kvantum/kvantum.kvconfig"
+# Plasma Style: Kiln M3 (scripts/plasma-style.py), also the default before the global theme applies.
+python3 scripts/plasma-style.py "$root/usr/share/plasma/desktoptheme/kiln-m3"
+printf '[Theme]\nname=kiln-m3\n' > "$root/etc/xdg/plasmarc"
 # Lock screen: the default wallpaper too, not Breeze's.
 printf '[Greeter][Wallpaper][org.kde.image][General]\nImage=file://%s\n' "$default_path" > "$root/etc/xdg/kscreenlockerrc"
 
