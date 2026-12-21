@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Install the Mars desktop theme into a staged archiso profile: wallpapers, a
-# Plasma global theme and colour scheme, Konsole colours, window borders, the
+# Plasma global theme and colour scheme, Alacritty and Konsole colours, window borders, the
 # Kiln SDDM login screen, the installer and BIOS boot backgrounds, and the installed
 # system's GRUB theme. Called by build-iso.sh as: install-theme.sh <profile> <accent r,g,b>
 # Only adds files no package owns, so pacman never conflicts with them.
@@ -125,7 +125,10 @@ sed -i "s|^Theme-Id=.*|Theme-Id=$DISTRO_ID|; s|^Name=.*|Name=$DISTRO_NAME|" "$t/
 install -Dm644 -t "$root/usr/share/fonts/$DISTRO_ID" branding/sddm/kiln/fonts/*.woff2
 install -Dm644 -t "$root/usr/share/licenses/$DISTRO_ID-fonts" branding/sddm/kiln/fonts/OFL-*.txt
 
-# Konsole: colours and default profile (IBM Plex Mono, from ttf-ibm-plex).
+# Alacritty, the default terminal: same colours and font as Konsole, glass opacity.
+install -Dm644 branding/plasma/alacritty.toml "$root/etc/xdg/alacritty/alacritty.toml"
+
+# Konsole (kept as a fallback): colours and default profile (IBM Plex Mono, from ttf-ibm-plex).
 install -d "$root/usr/share/konsole"
 sed "s|@DISTRO_SHORT@|$DISTRO_NAME|g" branding/plasma/Mars.colorscheme > "$root/usr/share/konsole/${scheme}.colorscheme"
 sed "s|@DISTRO_SHORT@|$DISTRO_NAME|g" branding/plasma/konsole.profile > "$root/usr/share/konsole/${DISTRO_NAME}.profile"

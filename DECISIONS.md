@@ -160,6 +160,7 @@
   effect or Plasma style, not built without the owner's go-ahead. Not an
   imitation of getmars.dev: no Olympus Mons art, no terminal-voice styling.
   GNOME, Xfce, COSMIC and Hyprland keep their current looks.
+- **Alacritty is Plasma's default terminal (owner decision 2026-12-21)**: dock, Ctrl+Alt+T and kdeglobals point to it, styled like Konsole (/etc/xdg/alacritty/alacritty.toml); Konsole stays installed as the fallback.
 - **License: MIT**, copied from the sibling KilnLinuxArch project (same contributors).
 - **One Go dependency: BurntSushi/toml** (stdlib has no TOML; spec requires TOML).
 - **Installer: Calamares 3.4.2, built from the AUR PKGBUILD** (`packages/calamares`,

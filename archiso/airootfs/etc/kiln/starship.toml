@@ -1,6 +1,6 @@
 # Kiln's shell prompt, drawn by Starship (https://starship.rs). To make your
 # own, copy this file to ~/.config/starship.toml: yours then replaces it.
-# Symbols are limited to ones IBM Plex Mono (Konsole's font) has.
+# Symbols are limited to ones IBM Plex Mono (the terminal font) has.
 "$schema" = "https://starship.rs/config-schema.json"
 
 add_newline = true

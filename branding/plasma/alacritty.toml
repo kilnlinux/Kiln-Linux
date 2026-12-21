@@ -1,0 +1,71 @@
+# Kiln's Alacritty defaults, installed as /etc/xdg/alacritty/alacritty.toml.
+# Your own ~/.config/alacritty/alacritty.toml replaces this file; to keep these
+# settings and change a few, start yours with
+#   [general]
+#   import = ["/etc/xdg/alacritty/alacritty.toml"]
+# Colours match the Konsole scheme (Mars.colorscheme): neutrals from the
+# Material 3 palette (scripts/palette.py), ANSI hues from the Kiln palette.
+
+[window]
+padding = { x = 12, y = 10 }
+dynamic_padding = true
+# Glass: slightly translucent, with KWin's blur behind it (KDE blur protocol).
+opacity = 0.9
+blur = true
+decorations_theme_variant = "Dark"
+
+[font]
+normal = { family = "IBM Plex Mono", style = "Regular" }
+size = 11
+
+[colors.primary]
+background = "#1c110b"
+foreground = "#fff4ee"
+dim_foreground = "#d6b8ac"
+bright_foreground = "#ffffff"
+
+[colors.cursor]
+text = "#3d1407"
+cursor = "#ffb08a"
+
+[colors.selection]
+text = "#fff4ee"
+background = "#56382d"
+
+[colors.search.matches]
+foreground = "#3d1407"
+background = "#d6b8ac"
+
+[colors.search.focused_match]
+foreground = "#3d1407"
+background = "#ffb08a"
+
+[colors.normal]
+black = "#231916"
+red = "#c6502e"
+green = "#8fae6b"
+yellow = "#e0a85a"
+blue = "#6f8fa8"
+magenta = "#b07a8f"
+cyan = "#6fa8a0"
+white = "#d6b8ac"
+
+[colors.bright]
+black = "#504440"
+red = "#ff8c5b"
+green = "#a9c98a"
+yellow = "#f2cd7d"
+blue = "#93b2c9"
+magenta = "#cf9bb0"
+cyan = "#94c7bf"
+white = "#fff4ee"
+
+[colors.dim]
+black = "#1c110b"
+red = "#783420"
+green = "#5c6e48"
+yellow = "#8c6a3c"
+blue = "#485c6c"
+magenta = "#6e4e5c"
+cyan = "#486a66"
+white = "#81746f"

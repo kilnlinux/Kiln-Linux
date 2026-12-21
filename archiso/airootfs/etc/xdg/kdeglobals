@@ -3,6 +3,10 @@ AccentColor=@ACCENT_RGB@
 LastUsedCustomAccentColor=@ACCENT_RGB@
 # The accent is the Kiln palette's primary, not taken from the wallpaper.
 accentColorFromWallpaper=false
+# Default terminal: Alacritty (Dolphin's Open Terminal, KIO, "Run in terminal").
+# Konsole stays installed as a fallback.
+TerminalApplication=alacritty
+TerminalService=Alacritty.desktop
 # UI font: Instrument Sans (installed to /usr/share/fonts/kiln by install-theme.sh).
 # Latin only; fontconfig fills other scripts from Noto.
 font=Instrument Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
