@@ -15,8 +15,9 @@ target_link_libraries(kiln-hub PRIVATE Qt6::Quick Qt6::QuickControls2)
 qt_add_executable(kiln-welcome welcome/main.cpp common/runner.cpp common/runner.h)
 qt_add_qml_module(kiln-welcome URI KilnWelcome NO_IMPORT_SCAN QML_FILES welcome/Main.qml
     RESOURCES welcome/mars.jpg)
-# The globe shader, compiled to a .qsb next to Main.qml in the module's resources.
-qt_add_shaders(kiln-welcome "welcome-shaders" PREFIX "/qt/qml/KilnWelcome" BASE welcome FILES welcome/globe.frag)
+# The globe shader: compiled to welcome/globe.frag.qsb, beside welcome/Main.qml
+# and welcome/mars.jpg in the module's resources, where Main.qml looks for it.
+qt_add_shaders(kiln-welcome "welcome-shaders" PREFIX "/qt/qml/KilnWelcome" FILES welcome/globe.frag)
 target_include_directories(kiln-welcome PRIVATE common)
 target_link_libraries(kiln-welcome PRIVATE Qt6::Quick Qt6::QuickControls2)
 
