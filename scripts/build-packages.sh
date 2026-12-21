@@ -68,7 +68,8 @@ for dir in packages/${ONLY:-*}/; do
     if [[ -d $dir/keys/pgp ]]; then
         arch-chroot "$chroot" su builder -c "gpg --batch --import ~/$name/keys/pgp/*.asc"
     fi
-    arch-chroot "$chroot" su builder -c "cd ~/$name && makepkg --syncdeps --noconfirm --cleanbuild --force" \
+    # The chroot's stock makepkg.conf builds on one thread; use every core.
+    arch-chroot "$chroot" su builder -c "cd ~/$name && MAKEFLAGS=-j$(nproc) makepkg --syncdeps --noconfirm --cleanbuild --force" \
         2>&1 | tee "build/$name.log"
     cp "$chroot/home/builder/$name"/*.pkg.tar.zst "$repo/"
     update_db
