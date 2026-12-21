@@ -54,7 +54,7 @@ Commands:
   kernel list                managed kernels, installed and running
   kernel install|remove <k>  linux, linux-lts, linux-zen, linux-hardened
   update check               pending upgrades (no root needed)
-  update apply               full system upgrade (pacman -Syu)
+  update                     preview, full upgrade (pacman -Syu), check the kernels
   profile list               power profiles and which is active
   profile set <name>         powersave, balanced or performance (no root needed)
 
@@ -260,6 +260,9 @@ func preflight() error {
 	}
 	if os.Geteuid() != 0 {
 		return refused{errors.New("this changes the system; run with sudo, or add --dry-run to preview")}
+	}
+	if system.InSnapshot() {
+		return refused{errors.New("this is a snapshot: changes are lost at the next restart. Restore it first (see \"Recover from a bad update\" in the README)")}
 	}
 	if system.PacmanLocked() {
 		return refused{errors.New("pacman database is locked (/var/lib/pacman/db.lck): another package operation is running")}
@@ -623,40 +626,6 @@ func profileCmd(args []string) error {
 			return fmt.Errorf("powerprofilesctl set %s: %w: %s", d, err, strings.TrimSpace(string(b)))
 		}
 		return nil
-	}
-	return flag.ErrHelp
-}
-
-func updateCmd(args []string) error {
-	if len(args) != 1 {
-		return flag.ErrHelp
-	}
-	switch args[0] {
-	case "check":
-		ups, err := system.CheckUpdates()
-		if err != nil {
-			return err
-		}
-		return emit(ups, func() {
-			if len(ups) == 0 {
-				fmt.Println("System is up to date.")
-			}
-			for _, u := range ups {
-				fmt.Printf("%-32s %s -> %s\n", u.Name, u.From, u.To)
-			}
-		})
-	case "apply":
-		if dryRun {
-			fmt.Println("Would run: pacman -Syu")
-			return nil
-		}
-		if err := preflight(); err != nil {
-			return err
-		}
-		if err := confirm(); err != nil {
-			return err
-		}
-		return system.Upgrade()
 	}
 	return flag.ErrHelp
 }
