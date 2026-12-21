@@ -73,6 +73,29 @@
 - Not reported on that run: keyboard layout, `sudo`, `pacman -Syu`, the
   SDDM default session file, the new logo in each place, Kiln Hub blur.
 
+## Performance defaults (2026-12-21, not yet on an ISO)
+- /etc: zram sysctls, systemd-oomd (installed system only) with drop-ins, Baloo
+  names only, reflector.timer (weekly, enabled by the installer). Gaming module:
+  scx-scheds running scx_lavd, ntsync-autoload. `kilnctl performance`. Kiln Hub:
+  power profile switch and status card on the Kernels page.
+- Checked on a dev machine: unit files with systemd-analyze, the Baloo key with
+  kreadconfig6, reflector with the shipped config, package names and files
+  against Arch's repositories, Hub offscreen with a fake power-profiles-daemon.
+- Not verified: any of it on an installed Kiln, an actual oomd kill, scx_lavd
+  started by the module, NTSync in a game.
+
+### Performance numbers
+No improvement is claimed until this is filled in. Same VM settings for both
+runs: `scripts/measure.sh`, 2 minutes after login, nothing else open.
+
+| | Before (kiln-test, ec383bc) | After |
+|---|---|---|
+| Boot, userspace (systemd-analyze) | | |
+| Memory used at idle (free -m) | | |
+| zram data / compressed (zramctl) | | |
+| pacman database refresh | | |
+| pacman upgrade plan | | |
+
 ## Not verified
 - Install on real hardware, BIOS boot, LUKS.
 - Real (non-dry-run) module enable/disable, including from Kiln Hub via

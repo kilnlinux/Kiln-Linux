@@ -1,0 +1,4 @@
+# File search indexes names, not contents: far less disk and CPU work on large
+# home folders. Users can turn contents on in System Settings > Search.
+[General]
+only basic indexing=true

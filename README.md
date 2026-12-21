@@ -43,9 +43,14 @@ repositories, the same `pacman`, the same wiki.
   does partial upgrades.
 - **Power profiles.** Power Saver, Balanced and Performance through
   power-profiles-daemon, switchable from Plasma's battery applet or with
-  `kilnctl profile set`. Standard kernel interfaces, no hidden tuning.
+  `kilnctl profile set`, or in Kiln Hub.
+- **Few, documented defaults.** Swap settings that suit compressed memory,
+  systemd-oomd, file search by name only, and a weekly mirror refresh. All plain,
+  commented files in `/etc`, with no custom daemon. Effect not measured yet: see
+  [PROGRESS.md](PROGRESS.md#performance-numbers).
 - **No telemetry.** Nothing phones home. The installer makes one request to KDE's
   GeoIP service to suggest your time zone, and you can turn that off.
+  Installed systems fetch Arch's public mirror status once a week (`reflector.timer`).
 
 ## What works today
 
@@ -74,7 +79,7 @@ Known limitations are listed in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 | `development` | Compilers, build tools and git |
 | `docker` | Docker engine (rootful daemon) |
 | `flatpak` | Flatpak runtime for sandboxed apps |
-| `gaming` | Steam, GameMode (tunes for performance while a game runs), MangoHud, Gamescope (needs `[multilib]`) |
+| `gaming` | Steam, GameMode (tunes for performance while a game runs), MangoHud, Gamescope, the LAVD CPU scheduler, NTSync (needs `[multilib]`) |
 | `podman` | Rootless containers |
 | `printing` | CUPS and printer discovery |
 | `scanning` | SANE scanner drivers and a scanning app |
@@ -95,6 +100,7 @@ $ kilnctl kernel install linux-lts         # add a fallback kernel
 $ kilnctl update check
 $ kilnctl profile list                     # powersave, balanced, performance
 $ kilnctl profile set performance          # no root needed
+$ kilnctl performance                      # kernel, zram, CPU scheduler, oomd (read-only)
 ```
 
 `--json` gives machine-readable output, `--yes` skips the confirmation prompt.

@@ -162,6 +162,7 @@
   GNOME, Xfce, COSMIC and Hyprland keep their current looks.
 - **Logo: the owner's planet (owner decision 2026-12-21)**: orange planet, red crescent and moon, redrawn from fitted circles by scripts/logo.py (source.png kept for reference; a bolder drawing for 16-24 px); the palette is re-seeded from its orange (was ember #e76b36), so primary moves from #ffb08a to #ffb599.
 - **Alacritty is Plasma's default terminal (owner decision 2026-12-21)**: dock, Ctrl+Alt+T and kdeglobals point to it, styled like Konsole (/etc/xdg/alacritty/alacritty.toml); Konsole stays installed as the fallback.
+- **Performance: a few defaults, the rest in the gaming module (2026-12-21)**: zram sysctls, systemd-oomd with two opt-in drop-ins (not on the live medium), Baloo names only, weekly reflector without a country; scx_lavd and NTSync only with gaming. No mitigations=off, v3 rebuilds or ananicy: too much risk or upkeep.
 - **License: MIT**, copied from the sibling KilnLinuxArch project (same contributors).
 - **One Go dependency: BurntSushi/toml** (stdlib has no TOML; spec requires TOML).
 - **Installer: Calamares 3.4.2, built from the AUR PKGBUILD** (`packages/calamares`,
