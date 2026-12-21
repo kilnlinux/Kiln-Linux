@@ -337,6 +337,51 @@ Rectangle {
                 color: root.muted
                 font: session.font
             }
+            // The session list: opens upward from the bottom bar, same glass as the field.
+            popup: Popup {
+                y: -implicitHeight - 6 * root.u
+                width: session.width
+                implicitHeight: Math.min(contentItem.implicitHeight + topPadding + bottomPadding, root.height * 0.5)
+                padding: 6 * root.u
+                contentItem: ListView {
+                    clip: true
+                    implicitHeight: contentHeight
+                    model: session.popup.visible ? session.delegateModel : null
+                    currentIndex: session.highlightedIndex
+                    boundsBehavior: Flickable.StopAtBounds
+                }
+                background: Rectangle {
+                    radius: 10 * root.u
+                    color: Qt.rgba(0.09, 0.075, 0.066, 0.96)
+                    border { width: 1 * root.u; color: root.line }
+                }
+            }
+            delegate: ItemDelegate {
+                id: entry
+                required property int index
+                required property string name
+                width: session.width - 12 * root.u
+                height: 36 * root.u
+                highlighted: session.highlightedIndex === index
+                contentItem: Text {
+                    leftPadding: 8 * root.u
+                    text: entry.name
+                    color: entry.highlighted || session.currentIndex === entry.index ? root.bone : root.muted
+                    font: session.font
+                    elide: Text.ElideRight
+                    verticalAlignment: Text.AlignVCenter
+                }
+                background: Rectangle {
+                    radius: 7 * root.u
+                    color: entry.highlighted ? Qt.rgba(0.96, 0.94, 0.91, 0.08) : "transparent"
+                    Rectangle {
+                        visible: session.currentIndex === entry.index
+                        width: 2 * root.u; height: parent.height * 0.5
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: root.ember
+                    }
+                }
+            }
         }
         Text {
             visible: keyboard.layouts.length > 1
