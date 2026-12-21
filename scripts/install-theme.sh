@@ -121,7 +121,7 @@ printf '[General]\nbackground=%s\nlogo=logo.svg\nproductName=%s\ncredit=%s\n' \
     "$default_path" "$DISTRO_NAME" "$credit" > "$t/theme.conf"
 sed -i "s|^Theme-Id=.*|Theme-Id=$DISTRO_ID|; s|^Name=.*|Name=$DISTRO_NAME|" "$t/metadata.desktop"
 
-# Sora and Instrument Sans system-wide: Kiln Hub and Kiln Welcome find them by family name through fontconfig.
+# Sora and Instrument Sans system-wide: the UI font (kdeglobals), the login screen and the Kiln apps find them by family name.
 install -Dm644 -t "$root/usr/share/fonts/$DISTRO_ID" branding/sddm/kiln/fonts/*.woff2
 install -Dm644 -t "$root/usr/share/licenses/$DISTRO_ID-fonts" branding/sddm/kiln/fonts/OFL-*.txt
 
