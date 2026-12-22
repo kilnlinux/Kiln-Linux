@@ -1,7 +1,6 @@
 [General]
-AccentColor=@ACCENT_RGB@
-LastUsedCustomAccentColor=@ACCENT_RGB@
-# The accent is the Kiln palette's primary, not taken from the wallpaper.
+# No AccentColor: KDE would paint it into the selection, which is tonal in the
+# Kiln Mars scheme. Focus and hover use the palette's primary from the scheme.
 accentColorFromWallpaper=false
 # Default terminal: Alacritty (Dolphin's Open Terminal, KIO, "Run in terminal").
 # Konsole stays installed as a fallback.

@@ -1,0 +1,35 @@
+# Based on the AUR colloid-icon-theme 2026.08.10-1 (Trumpetrespas; from colloid-icon-theme-git
+# by Mark Wagie). Kiln changes: one package, only the orange variant Kiln uses (Colloid-Orange,
+# -Orange-Light, -Orange-Dark), whose folders are a fixed orange instead of following the colour
+# scheme (Kiln's tonal selection colour made them vanish on the dark theme); breeze added to
+# depends because the theme inherits it. Rebuild on upstream releases: bump pkgver and sha256sums.
+
+pkgname=colloid-icon-theme
+_pkgname=Colloid-icon-theme
+pkgver=2026.08.10
+_tag="${pkgver//./-}"
+pkgrel=1
+pkgdesc="Colloid icon theme, orange folder variant (Kiln default icons)"
+arch=('any')
+url="https://github.com/vinceliuice/${_pkgname}"
+license=('GPL-3.0-or-later')
+depends=('hicolor-icon-theme' 'breeze-icons')
+makedepends=('gtk-update-icon-cache')
+options=('!strip')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/${_tag}.tar.gz")
+sha256sums=('367c3ce3ab85721e41ca9aa4fccd1761ec236d1b8cd7daf65f5e9ec88c1a8a15')
+
+prepare() {
+  cd "${_pkgname}-${_tag}"
+  # The icon caches are built below, inside $pkgdir, not by install.sh.
+  sed -i '/gtk-update-icon-cache/d' install.sh
+}
+
+package() {
+  cd "${_pkgname}-${_tag}"
+  install -d "$pkgdir/usr/share/icons"
+  ./install.sh -s default -t orange -d "$pkgdir/usr/share/icons"
+  for t in "$pkgdir"/usr/share/icons/Colloid-Orange*; do
+    gtk-update-icon-cache -q -f -t "$t"
+  done
+}

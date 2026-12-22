@@ -80,18 +80,20 @@ ForegroundPositive=159,232,176
 ForegroundVisited=227,191,177
 
 [Colors:Selection]
+# Tonal selection: Material 3 secondary container (secondary T30) with its
+# on-colour (T90), as in the KilnM3 Kvantum theme. Focus and hover stay primary.
 BackgroundAlternate=86,56,45
-BackgroundNormal=@ACCENT_RGB@
+BackgroundNormal=93,64,53
 DecorationFocus=@ACCENT_RGB@
 DecorationHover=@ACCENT_RGB@
-ForegroundActive=90,27,0
-ForegroundInactive=92,40,20
-ForegroundLink=110,32,0
-ForegroundNegative=120,10,20
-ForegroundNeutral=90,56,0
-ForegroundNormal=90,27,0
-ForegroundPositive=20,82,40
-ForegroundVisited=92,40,60
+ForegroundActive=255,181,153
+ForegroundInactive=217,194,185
+ForegroundLink=255,181,153
+ForegroundNegative=254,180,172
+ForegroundNeutral=240,196,110
+ForegroundNormal=254,219,206
+ForegroundPositive=159,232,176
+ForegroundVisited=227,191,177
 
 [Colors:Tooltip]
 BackgroundAlternate=39,29,26

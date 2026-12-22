@@ -1,8 +1,8 @@
-# Window borders: Breeze with no side borders, buttons on the right only; softer blur.
-# Title bar colours come from the colour scheme (header = window, so they blend in).
+# Window borders: the Kiln M3 Aurorae theme (scripts/aurorae.py; Breeze stays installed as the
+# fallback): no side borders, buttons on the right only; softer blur.
 [org.kde.kdecoration2]
-library=org.kde.breeze
-theme=Breeze
+library=org.kde.kwin.aurorae
+theme=__aurorae__svg__KilnM3
 BorderSize=None
 BorderSizeAuto=false
 ButtonsOnLeft=

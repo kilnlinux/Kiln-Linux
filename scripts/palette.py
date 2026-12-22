@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Material 3 tonal palettes from the Kiln logo orange, for picking colours by hand.
+"""Material 3 tonal palettes from the Kiln logo orange.
 
-Not run by the build: its output is committed as values (branding/plasma/Mars.colors,
-branding/branding.env, the SDDM theme, Kiln Welcome, Kiln Hub's Tokens.qml). Rerun after changing the seed
-and copy the new values over.
+The Qt style and Plasma Style generators (scripts/kvantum.py, scripts/plasma-style.py)
+import scheme() at build time, so a new seed restyles them. Everything else has the
+output committed as values (branding/plasma/Mars.colors, branding/branding.env, the
+SDDM theme, Kiln Welcome, Kiln Hub's Tokens.qml): rerun after changing the seed and
+copy the new values over.
 
 Tone = CIELAB L* (as in Material 3's HCT). Hue and chroma are CIELAB LCh, a close
 stand-in for HCT's CAM16 that needs no library; chroma is reduced until the colour
-fits in sRGB. Usage: scripts/palette.py [seed-hex]
+fits in sRGB. Usage: scripts/palette.py [seed-hex]; generators import scheme().
 """
 import math
 import sys
@@ -43,20 +45,36 @@ def tone(t, c, h):
         c -= 0.5
     return lch_to_srgb(t, 0, h)
 
-seed = sys.argv[1] if len(sys.argv) > 1 else "#f94c01"
-l, a, b = srgb_to_lab(seed)
-hue, chroma = math.degrees(math.atan2(b, a)) % 360, math.hypot(a, b)
-palettes = {  # Material 3 "tonal spot": a strong primary, quiet secondary and neutrals
-    "primary": (max(chroma, 48), hue),
-    "secondary": (16, hue),
-    "tertiary": (24, (hue + 60) % 360),
-    "neutral": (6, hue),
-    "neutral-variant": (10, hue),
-    "error": (60, 30),
-}
-print(f"seed {seed}: L* {l:.1f}, chroma {chroma:.1f}, hue {hue:.1f}")
-for name, (c, h) in palettes.items():
-    print(f"\n{name}")
-    for t in (0, 4, 6, 10, 12, 17, 20, 22, 24, 30, 40, 50, 60, 70, 80, 87, 90, 92, 95, 98, 100):
-        r, g, bl = tone(t, c, h)
-        print(f"  T{t:<3} #{r:02x}{g:02x}{bl:02x}  {r},{g},{bl}")
+SEED = "#f94c01"   # the Kiln logo's orange (branding/logo)
+TONES = (0, 4, 6, 10, 12, 17, 20, 22, 24, 30, 40, 50, 60, 70, 80, 87, 90, 92, 95, 98, 100)
+
+
+def palettes(seed=SEED):
+    """Material 3 "tonal spot" palettes: name -> (chroma, hue)."""
+    l, a, b = srgb_to_lab(seed)
+    hue, chroma = math.degrees(math.atan2(b, a)) % 360, math.hypot(a, b)
+    return {  # a strong primary, quiet secondary and neutrals
+        "primary": (max(chroma, 48), hue),
+        "secondary": (16, hue),
+        "tertiary": (24, (hue + 60) % 360),
+        "neutral": (6, hue),
+        "neutral-variant": (10, hue),
+        "error": (60, 30),
+    }
+
+
+def scheme(seed=SEED):
+    """Tone lookup for generators: scheme()["primary"](80) -> (r, g, b)."""
+    return {name: (lambda t, c=c, h=h: tone(t, c, h)) for name, (c, h) in palettes(seed).items()}
+
+
+if __name__ == "__main__":
+    seed = sys.argv[1] if len(sys.argv) > 1 else SEED
+    l, a, b = srgb_to_lab(seed)
+    hue, chroma = math.degrees(math.atan2(b, a)) % 360, math.hypot(a, b)
+    print(f"seed {seed}: L* {l:.1f}, chroma {chroma:.1f}, hue {hue:.1f}")
+    for name, (c, h) in palettes(seed).items():
+        print(f"\n{name}")
+        for t in TONES:
+            r, g, bl = tone(t, c, h)
+            print(f"  T{t:<3} #{r:02x}{g:02x}{bl:02x}  {r},{g},{bl}")

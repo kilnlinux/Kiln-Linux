@@ -1,4 +1,5 @@
-# Breeze decoration: centred titles, flat title bars, rounded corners, a softer shadow.
+# Breeze decoration, the fallback (Kiln M3 Aurorae is the default): centred titles, flat title bars
+# with no separator line, rounded corners, a softer shadow.
 [Common]
 OutlineEnabled=true
 RoundedCorners=true
@@ -9,6 +10,7 @@ ShadowStrength=200
 ButtonSize=ButtonDefault
 DrawBackgroundGradient=false
 DrawBorderOnMaximizedWindows=false
+DrawTitleBarSeparator=false
 TitleAlignment=AlignCenter
 
 # Glass menus: Breeze blurs what is behind a translucent menu.

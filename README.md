@@ -217,7 +217,7 @@ branding/    logo, wallpapers, Plasma and login screen themes, branding.env
 cmd/         kilnctl
 internal/    module planner, kernels, apps, system helpers (Go)
 modules/     module definitions (TOML)
-packages/    PKGBUILDs: kiln-apps, kiln-keyring, calamares; linux-kiln (submodule)
+packages/    PKGBUILDs: kiln-apps, kiln-keyring, calamares, colloid-icon-theme; linux-kiln (submodule)
 scripts/     build helpers
 ```
 
