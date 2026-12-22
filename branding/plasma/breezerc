@@ -1,4 +1,4 @@
-# Breeze decoration (Material 3 look, Breeze settings only): centred titles, flat title bars
+# Breeze decoration, the fallback (Kiln M3 Aurorae is the default): centred titles, flat title bars
 # with no separator line, rounded corners, a softer shadow.
 [Common]
 OutlineEnabled=true

@@ -91,8 +91,8 @@ Image=${DISTRO_NAME}-$default
 cursorTheme=breeze_cursors
 
 [kwinrc][org.kde.kdecoration2]
-library=org.kde.breeze
-theme=Breeze
+library=org.kde.kwin.aurorae
+theme=__aurorae__svg__KilnM3
 
 [ksplashrc][KSplash]
 Theme=org.kde.breeze.desktop
@@ -142,6 +142,8 @@ install -m644 branding/plasma/kwinrc branding/plasma/breezerc "$root/etc/xdg/"
 python3 scripts/kvantum.py "$root/usr/share/Kvantum/KilnM3"
 install -d "$root/etc/xdg/Kvantum"
 printf '[General]\ntheme=KilnM3\n' > "$root/etc/xdg/Kvantum/kvantum.kvconfig"
+# Window decoration: Kiln M3 Aurorae theme (scripts/aurorae.py); kwinrc above selects it.
+python3 scripts/aurorae.py "$root/usr/share/aurorae/themes/KilnM3"
 # Plasma Style: Kiln M3 (scripts/plasma-style.py), also the default before the global theme applies.
 python3 scripts/plasma-style.py "$root/usr/share/plasma/desktoptheme/kiln-m3"
 printf '[Theme]\nname=kiln-m3\n' > "$root/etc/xdg/plasmarc"
