@@ -527,12 +527,14 @@ text.margin.bottom=3
 text.margin.left=10
 text.margin.right=10
 text.iconspacing=6
-min_height=+0.6font
-min_width=+3font
+min_height=0
+min_width=+1font
 focusFrame=true
 
 [PanelButtonTool]
 inherits=PanelButtonCommand
+text.margin.top=1
+text.margin.bottom=1
 frame.element=tbutton
 interior.element=tbutton
 text.normal.color={onSurface}
@@ -611,6 +613,8 @@ frame.expansion=0
 
 [LineEdit]
 inherits=PanelButtonCommand
+text.margin.top=1
+text.margin.bottom=1
 frame.element=lineedit
 interior.element=lineedit
 frame.expanded.top=2
@@ -641,6 +645,8 @@ indicator.size=12
 
 [ComboBox]
 inherits=PanelButtonCommand
+text.margin.top=1
+text.margin.bottom=1
 indicator.element=arrow-down
 frame.element=combo
 interior.element=combo
@@ -664,6 +670,8 @@ inherits=PanelButtonTool
 
 [Tab]
 inherits=PanelButtonCommand
+text.margin.top=1
+text.margin.bottom=1
 frame.element=tab
 interior.element=tab
 indicator.element=tab
@@ -916,7 +924,7 @@ def main():
     colours = {k: c(k) for k in R}
     colours.update(window=hx(WINDOW), altbase=hx(mix(R["surface"], R["surfaceLow"], 0.6)),
                    tonal=c("secondaryContainer"), onTonal=c("onSecondaryContainer"),
-                   disabled=kv_colour("onSurface", 0.38))
+                   disabled=kv_colour("onSurface", 0.60))
     with open(os.path.join(d, NAME + ".kvconfig"), "w") as fh:
         fh.write(_fill(CONFIG, colours))
     with open(os.path.join(d, NAME + ".svg"), "w") as fh:
