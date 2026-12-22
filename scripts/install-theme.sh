@@ -17,6 +17,7 @@ command -v python3 >/dev/null || { echo "install-theme: python3 missing (pacman 
 default=mars                         # default wallpaper, by file name in branding/wallpapers
 lnf=org.${DISTRO_ID}.desktop         # Plasma global theme id
 scheme=${DISTRO_NAME}Mars            # colour scheme id
+icons=Colloid-Orange-Dark            # icon theme (packages/colloid-icon-theme; inherits breeze)
 declare -A title=([volcano]="Shield Volcano" [mars]="Mars" [strata]="Strata" [rings]="Throwing Rings"
                   [tenmoku]="Tenmoku" [ash]="Ash Glaze" [mark-dark]="Mark" [mark-light]="Mark Light")
 
@@ -55,7 +56,7 @@ colors=$(sed -e "s|@ACCENT_RGB@|$accent_rgb|g" -e "s|@DISTRO_SHORT@|$DISTRO_NAME
 install -d "$root/usr/share/color-schemes"
 printf '%s\n' "$colors" > "$root/usr/share/color-schemes/$scheme.colors"
 {
-    printf '\n[KDE]\nLookAndFeelPackage=%s\nwidgetStyle=kvantum\n\n[Icons]\nTheme=breeze-dark\n\n' "$lnf"
+    printf '\n[KDE]\nLookAndFeelPackage=%s\nwidgetStyle=kvantum\n\n[Icons]\nTheme=%s\n\n' "$lnf" "$icons"
     # every group but [General]: kdeglobals already has its own [General]
     printf '%s\n' "$colors" | awk '/^\[/{skip=($0=="[General]")} !skip'
     printf '\n[General]\nColorScheme=%s\n' "$scheme"
@@ -78,7 +79,7 @@ widgetStyle=kvantum
 ColorScheme=$scheme
 
 [kdeglobals][Icons]
-Theme=breeze-dark
+Theme=$icons
 
 [plasmarc][Theme]
 name=kiln-m3
