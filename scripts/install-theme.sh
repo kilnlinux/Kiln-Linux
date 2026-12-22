@@ -56,7 +56,7 @@ colors=$(sed -e "s|@ACCENT_RGB@|$accent_rgb|g" -e "s|@DISTRO_SHORT@|$DISTRO_NAME
 install -d "$root/usr/share/color-schemes"
 printf '%s\n' "$colors" > "$root/usr/share/color-schemes/$scheme.colors"
 {
-    printf '\n[KDE]\nLookAndFeelPackage=%s\nwidgetStyle=kvantum\n\n[Icons]\nTheme=%s\n\n' "$lnf" "$icons"
+    printf '\n[KDE]\nLookAndFeelPackage=%s\nDefaultDarkLookAndFeel=%s\nwidgetStyle=kvantum\n\n[Icons]\nTheme=%s\n\n' "$lnf" "$lnf" "$icons"
     # every group but [General]: kdeglobals already has its own [General]
     printf '%s\n' "$colors" | awk '/^\[/{skip=($0=="[General]")} !skip'
     printf '\n[General]\nColorScheme=%s\n' "$scheme"
