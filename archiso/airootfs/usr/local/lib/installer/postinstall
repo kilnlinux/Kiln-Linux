@@ -31,6 +31,8 @@ rm -f /etc/mkinitcpio.conf.d/archiso.conf \
       /etc/motd \
       /root/.automated_script.sh /root/.zlogin \
       /usr/local/bin/{choose-mirror,Installation_guide,livecd-sound}
+# The package's stock reflector.conf, set aside by pacman in favour of Kiln's.
+rm -f /etc/xdg/reflector/reflector.conf.pacnew
 rm -rf /etc/systemd/system/cloud-init.target.wants /root/.gnupg /usr/local/share/livecd-sound
 # Drop enablement symlinks whose unit was removed above.
 find /etc/systemd/system -xtype l -print -delete

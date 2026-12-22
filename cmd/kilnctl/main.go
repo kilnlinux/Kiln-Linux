@@ -57,6 +57,7 @@ Commands:
   update                     preview, full upgrade (pacman -Syu), check the kernels
   profile list               power profiles and which is active
   profile set <name>         powersave, balanced or performance (no root needed)
+  performance                kernel, zram, scheduler and oomd status (read-only)
 
 Flags:
 `
@@ -118,6 +119,8 @@ func dispatch(args []string) error {
 		return updateCmd(args[1:])
 	case "profile":
 		return profileCmd(args[1:])
+	case "performance":
+		return performanceCmd(args[1:])
 	case "module":
 		if len(args) < 2 {
 			return flag.ErrHelp

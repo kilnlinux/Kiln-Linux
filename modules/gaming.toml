@@ -1,10 +1,15 @@
 [Module]
 id = "gaming"
 name = "Gaming"
-description = "Steam, GameMode (performance tuning while a game runs), MangoHud and Gamescope. Requires the [multilib] repository."
+description = "Steam, GameMode, MangoHud and Gamescope, a CPU scheduler built for games, and NTSync (after a restart). Requires the [multilib] repository."
 
 [Packages]
-required = ["steam", "gamemode", "lib32-gamemode", "mangohud", "gamescope"]
+required = ["steam", "gamemode", "lib32-gamemode", "mangohud", "gamescope", "scx-scheds", "ntsync-autoload"]
+
+# Runs scx_lavd: Kiln's drop-in in apps/data/scx-kiln.conf picks it over the
+# package default. Kernels without sched_ext skip the service.
+[Services]
+enable = ["scx.service"]
 
 [Validation]
-paths = ["/usr/bin/steam", "/usr/bin/gamemoded"]
+paths = ["/usr/bin/steam", "/usr/bin/gamemoded", "/usr/bin/scx_lavd"]

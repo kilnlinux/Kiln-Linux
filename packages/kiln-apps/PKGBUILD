@@ -36,6 +36,8 @@ package() {
   install -Dm644 apps.toml "$pkgdir/usr/share/kiln/apps.toml"
   install -Dm755 apps/data/kiln-update-notify "$pkgdir/usr/lib/kiln/kiln-update-notify"
   install -Dm644 -t "$pkgdir/usr/lib/systemd/user" apps/data/kiln-update-notify.{service,timer}
+  # Scheduler choice for the gaming module; inert until scx.service is enabled.
+  install -Dm644 apps/data/scx-kiln.conf "$pkgdir/usr/lib/systemd/system/scx.service.d/10-kiln.conf"
   # Enabled for every user; `systemctl --user mask kiln-update-notify.timer` turns it off.
   install -d "$pkgdir/usr/lib/systemd/user/timers.target.wants"
   ln -s ../kiln-update-notify.timer "$pkgdir/usr/lib/systemd/user/timers.target.wants/kiln-update-notify.timer"
