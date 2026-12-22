@@ -44,6 +44,9 @@ const usage = `Usage: kilnctl [flags] <command>
 
 Commands:
   info                       system summary
+  aur status|enable|disable   manage the paru terminal helper
+  repo status|enable|disable multilib   manage Arch multilib
+  notify status|enable|disable   per-user update checks
   module list                all modules and whether enabled
   module show <id>           module definition
   module status              enabled modules and validation results
@@ -109,6 +112,8 @@ func dispatch(args []string) error {
 		return flag.ErrHelp
 	}
 	switch args[0] {
+	case "aur", "repo", "notify":
+		return settingsCmd(args)
 	case "info":
 		return info()
 	case "app":
@@ -465,11 +470,12 @@ func appCmd(args []string) error {
 	if len(args) == 1 && args[0] == "list" {
 		type row struct {
 			apps.App
-			Installed bool `json:"installed"`
+			Installed bool     `json:"installed"`
+			Icons     []string `json:"icons"`
 		}
 		rows := []row{}
 		for _, a := range list {
-			rows = append(rows, row{a, has(a)})
+			rows = append(rows, row{a, has(a), a.Icons("/usr/share/swcatalog/icons")})
 		}
 		return emit(rows, func() {
 			for _, r := range rows {

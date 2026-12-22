@@ -13,6 +13,7 @@ type App struct {
 	Category    string   `toml:"category" json:"category"`
 	Description string   `toml:"description" json:"description"`
 	Packages    []string `toml:"packages" json:"packages"`
+	IconNames   []string `toml:"icons" json:"-"`
 }
 
 // Load reads and validates the list; ids are the only thing callers may pass
