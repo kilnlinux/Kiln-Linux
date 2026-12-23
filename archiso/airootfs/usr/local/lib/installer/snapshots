@@ -1,0 +1,21 @@
+#!/bin/sh
+set -e
+trap 'rm -rf /usr/local/lib/installer' EXIT
+fs=$(stat -f -c %T /)
+[ "$fs" = btrfs ] || exit 0
+snapper --no-dbus -c root create-config /
+snapper --no-dbus -c root set-config TIMELINE_CREATE=no NUMBER_LIMIT=5 NUMBER_MIN_AGE=0
+systemctl enable snapper-cleanup.timer
+install -d /etc/pacman.d/hooks
+cat > /etc/pacman.d/hooks/00-kiln-snapshot.hook <<'HOOK'
+[Trigger]
+Operation = Upgrade
+Type = Package
+Target = *
+
+[Action]
+Description = Saving Kiln root snapshot before upgrade...
+When = PreTransaction
+Exec = /usr/bin/snapper --no-dbus -c root create --cleanup-algorithm number --description "Kiln pre-upgrade"
+AbortOnFail
+HOOK

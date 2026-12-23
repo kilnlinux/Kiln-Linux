@@ -116,3 +116,28 @@ func TestShippedModulesLoad(t *testing.T) {
 		t.Fatalf("only %d modules", len(set))
 	}
 }
+
+func TestPendingAndStaleDefinitions(t *testing.T) {
+	st := State{Enabled: map[string][]string{"gone": nil, "base-a": {"liba"}}, Pending: map[string]bool{"base-a": true}}
+	p, err := PlanEnable(testSet(), st, "base-a", map[string]bool{"liba": true}, false)
+	if err != nil || len(p.Install) != 0 || len(p.Services) != 1 {
+		t.Fatalf("%+v %v", p, err)
+	}
+	d, err := PlanDisable(testSet(), st, "base-a")
+	if err != nil || len(d.Services)+len(d.Disable) != 0 {
+		t.Fatalf("unowned services: %+v %v", d, err)
+	}
+}
+
+func TestSharedOwnershipUntilLastDisable(t *testing.T) {
+	st := State{Enabled: map[string][]string{"base-a": {"liba"}, "sharer": nil}, Started: map[string]bool{"a.service": true}}
+	d, err := PlanDisable(testSet(), st, "base-a")
+	if err != nil || len(d.Services)+len(d.Remove) != 0 {
+		t.Fatalf("%+v %v", d, err)
+	}
+	d.Commit(st)
+	d, err = PlanDisable(testSet(), st, "sharer")
+	if err != nil || !slices.Equal(d.Remove, []string{"liba"}) || !slices.Equal(d.Services, []string{"a.service"}) || len(d.Disable) != 0 {
+		t.Fatalf("%+v %v", d, err)
+	}
+}

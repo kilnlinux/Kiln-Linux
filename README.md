@@ -32,8 +32,8 @@ repositories, the same `pacman`, the same wiki.
   on and Kiln shows what it will install, how much space it takes and which
   services start, before it asks for your password. Turn it off and only what the
   module added goes away. Packages you installed yourself are never touched.
-- **Kiln Hub.** One app for apps, modules, kernels and updates, built with KDE's
-  Kirigami so it feels like part of Plasma. Every action goes through `kilnctl`,
+- **Kiln Hub.** One app for apps, modules, kernels and updates, in Kiln's own
+  Mars look, the same on every desktop. Every action goes through `kilnctl`,
   so the GUI and the command line always agree.
 - **A desktop that looks finished.** Plasma 6 on Wayland with Kiln's own colour
   scheme, login screen, window style, terminal colours and wallpapers, all from
@@ -62,9 +62,15 @@ Honest status, updated with every change. Details are in [PROGRESS.md](PROGRESS.
 | Extra desktops in the installer (GNOME, Xfce, COSMIC, Hyprland, …) | 🚧 Untested |
 | `linux-kiln` performance kernel | 🚧 Optional; needs the Kiln repository |
 | Signed `[kiln]` package repository and update notifications | 🚧 Built and tested locally; not published yet |
-| Btrfs snapshots and boot-to-snapshot recovery | ⏳ Planned |
+| Btrfs root snapshots | Experimental. Use ext4 for Alpha 1. See [known issues](KNOWN_ISSUES.md). |
 
 Known limitations are listed in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+
+## Upgrade snapshots
+
+Guided Alpha 1 installs use ext4 and have no automatic snapshots. Avoid manual Btrfs installs until the boot and home mount issues are fixed.
+
+Experimental Btrfs installs take one root snapshot before any pacman transaction that upgrades packages. If snapshot creation fails, pacman stops before changing packages. Run `sudo snapper -c root list` to inspect snapshots. The cleanup timer trims ordinary numbered snapshots to five. Separate subvolumes such as `/home` are excluded. Keep independent backups.
 
 ## Modules
 

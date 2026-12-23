@@ -11,6 +11,11 @@ rm -f /etc/sddm.conf.d/zz-live-autologin.conf \
       /etc/polkit-1/rules.d/49-live.rules \
       /usr/share/applications/install-system.desktop
 
+# sysusers may have created the account while building the image. Preserve any existing home.
+if getent passwd live >/dev/null; then
+    userdel live
+fi
+
 # archiso/releng live-medium configuration.
 rm -f /etc/mkinitcpio.conf.d/archiso.conf \
       /etc/systemd/system/etc-pacman.d-gnupg.mount \
@@ -76,6 +81,6 @@ for p in calamares mkinitcpio-archiso archinstall clonezilla cloud-init open-vm-
     fi
 done
 rm -rf /etc/calamares
+rm -rf /usr/lib/calamares/modules/desktopcheck
 
-rm -rf /usr/local/lib/installer
 log done

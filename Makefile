@@ -24,6 +24,7 @@ build:
 	CGO_ENABLED=0 $(GO) build -trimpath -o bin/kilnctl ./cmd/kilnctl
 
 test:
+	python3 scripts/test-installer.py
 	$(GO) vet ./cmd/... ./internal/...
 	$(GO) test ./cmd/... ./internal/...
 	@if command -v shellcheck >/dev/null; then shellcheck scripts/*.sh archiso/profiledef.sh; fi

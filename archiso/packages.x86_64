@@ -11,6 +11,7 @@ bolt
 breeze-gtk
 brltty
 btrfs-progs
+snapper
 calamares
 clonezilla
 cloud-init

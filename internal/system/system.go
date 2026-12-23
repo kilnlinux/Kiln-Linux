@@ -12,6 +12,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -89,22 +90,61 @@ func Remove(pkgs []string) error {
 	if len(pkgs) == 0 {
 		return nil
 	}
-	// -Rs drops now-unneeded deps; pacman itself refuses if another package requires one.
-	return run("pacman", append([]string{"-Rs", "--noconfirm", "--"}, pkgs...)...)
+	// Avoid recursive removal: -Rs drops now-unneeded deps; pacman itself refuses if another package requires one.
+	return run("pacman", append([]string{"-R", "--noconfirm", "--"}, pkgs...)...)
 }
 
-func EnableServices(units []string) error {
+// ServiceChanges returns only the transitions still needed by the caller.
+func ServiceChanges(units []string, activating bool) (enable, start []string, err error) {
+	for _, unit := range units {
+		out, err := exec.Command("systemctl", "show", "-p", "UnitFileState", "-p", "ActiveState", "--", unit).Output()
+		if err != nil {
+			return nil, nil, fmt.Errorf("inspect %s: %w", unit, err)
+		}
+		fields := strings.Fields(string(out))
+		if slices.Contains(fields, "UnitFileState=disabled") && activating ||
+			slices.Contains(fields, "UnitFileState=enabled") && !activating {
+			enable = append(enable, unit)
+		}
+		if slices.Contains(fields, "ActiveState=active") != activating {
+			start = append(start, unit)
+		}
+	}
+	return enable, start, nil
+}
+
+func Services(action string, units []string) error {
 	if len(units) == 0 {
 		return nil
 	}
-	return run("systemctl", append([]string{"enable", "--now", "--"}, units...)...)
+	return run("systemctl", append([]string{action, "--"}, units...)...)
 }
 
-func DisableServices(units []string) error {
-	if len(units) == 0 {
-		return nil
+func RemoveModule(pkgs, disable, stop []string) error {
+	enabled, _, err := ServiceChanges(disable, false)
+	if err != nil {
+		return err
 	}
-	return run("systemctl", append([]string{"disable", "--now", "--"}, units...)...)
+	_, active, err := ServiceChanges(stop, false)
+	if err != nil {
+		return err
+	}
+	if err = Services("disable", enabled); err == nil {
+		if err = Services("stop", active); err == nil {
+			err = Remove(pkgs)
+		}
+	}
+	if err != nil {
+		return errors.Join(err, Services("enable", enabled), Services("start", active))
+	}
+	return nil
+}
+
+func SupportsV3() bool {
+	cmd := exec.Command("/usr/lib/ld-linux-x86-64.so.2", "--help")
+	cmd.Env = append(os.Environ(), "LC_ALL=C")
+	out, err := cmd.Output()
+	return err == nil && bytes.Contains(out, []byte("x86-64-v3 (supported"))
 }
 
 // LoadState reads a JSON file into v; a missing file leaves v unchanged.
@@ -252,11 +292,92 @@ func Repos() []string {
 	return strings.Fields(string(out))
 }
 
-// RegenerateGrub rewrites the GRUB menu after kernels change; a no-op on
+// ChangeKernel calls RegenerateGrub to rewrite the GRUB menu after kernels change; a no-op on
 // systems without GRUB.
-func RegenerateGrub() error {
-	if _, err := os.Stat("/boot/grub/grub.cfg"); err != nil {
+func RegenerateGrub(path, name string, install bool) error {
+	dir, err := os.MkdirTemp(filepath.Dir(path), ".kiln-grub-")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(dir)
+	tmp := filepath.Join(dir, "grub.cfg")
+	if err := run("grub-mkconfig", "-o", tmp); err != nil {
+		return err
+	}
+	data, err := os.ReadFile(tmp)
+	if err != nil {
+		return err
+	}
+	var linux, found bool
+	for line := range strings.SplitSeq(string(data), "\n") {
+		fields := strings.Fields(line)
+		if len(fields) < 2 || (fields[0] != "linux" && fields[0] != "linuxefi") {
+			continue
+		}
+		image := filepath.Base(fields[1])
+		linux = linux || strings.HasPrefix(image, "vmlinuz-")
+		found = found || image == "vmlinuz-"+name
+	}
+	if !linux || found != install {
+		return fmt.Errorf("generated GRUB menu does not reflect the kernel change for %s", name)
+	}
+	if err := run("grub-script-check", tmp); err != nil {
+		return err
+	}
+	return os.Rename(tmp, path)
+}
+
+func ChangeKernel(name string, install, installed bool, menu string) error {
+	_, err := os.Stat(menu)
+	grub := err == nil
+	if !grub && !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
+	if grub {
+		for _, tool := range []string{"grub-mkconfig", "grub-script-check"} {
+			if _, err := exec.LookPath(tool); err != nil {
+				return err
+			}
+		}
+	}
+	var version string
+	if grub && !install {
+		version = Version(name)
+		if version == "" {
+			return fmt.Errorf("cannot determine rollback version for %s", name)
+		}
+	}
+	pkgs := []string{name}
+	if install {
+		err = Install(pkgs)
+	} else {
+		err = Remove(pkgs)
+	}
+	if err != nil || !grub {
+		return err
+	}
+	if err = RegenerateGrub(menu, name, install); err == nil {
 		return nil
 	}
-	return run("grub-mkconfig", "-o", "/boot/grub/grub.cfg")
+	if !install {
+		// Restore only the removed version, without upgrading unrelated packages.
+		archive := "/var/cache/pacman/pkg/" + name + "-" + version + "-x86_64.pkg.tar.zst"
+		var restore error
+		if _, statErr := os.Stat(archive); statErr == nil {
+			restore = run("pacman", "-U", "--noconfirm", "--", archive)
+		} else {
+			restore = run("pacman", "-S", "--needed", "--noconfirm", "--", name+"="+version)
+		}
+		if restore != nil {
+			return fmt.Errorf("GRUB update failed: %w; restoring %s failed: %w; repair before reboot", err, name, restore)
+		}
+		return fmt.Errorf("GRUB update failed: %w; reinstalled %s and retained previous menu", err, name)
+	}
+	if !installed {
+		if undo := Remove(pkgs); undo != nil {
+			return fmt.Errorf("GRUB update failed: %w; undoing install failed: %w", err, undo)
+		}
+		return fmt.Errorf("GRUB update failed: %w; removed newly installed %s", err, name)
+	}
+	return fmt.Errorf("GRUB update failed: %w; retained previous menu", err)
 }

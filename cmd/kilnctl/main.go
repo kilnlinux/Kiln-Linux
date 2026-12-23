@@ -191,7 +191,7 @@ func moduleList(set map[string]*modules.Module, st modules.State) error {
 	var rows []row
 	for _, id := range sortedIDs(set) {
 		_, on := st.Enabled[id]
-		rows = append(rows, row{id, set[id].Module.Name, set[id].Module.Description, on})
+		rows = append(rows, row{id, set[id].Module.Name, set[id].Module.Description, on && !st.Pending[id]})
 	}
 	return emit(rows, func() {
 		for _, r := range rows {
@@ -222,6 +222,9 @@ func moduleStatus(set map[string]*modules.Module, st modules.State) error {
 			r.Missing = m.MissingPaths()
 		} else {
 			r.Missing = []string{"(module definition no longer exists)"}
+		}
+		if st.Pending[id] {
+			r.Missing = append(r.Missing, "completed activation (retry module enable)")
 		}
 		rows = append(rows, r)
 	}
@@ -325,16 +328,20 @@ func moduleEnable(set map[string]*modules.Module, st modules.State, id string) e
 	if err != nil {
 		return err
 	}
+	if st.Pending == nil {
+		st.Pending = map[string]bool{}
+	}
 	for _, mid := range plan.Modules {
-		var owned []string
+		owned := st.Enabled[mid]
+		st.Pending[mid] = true
 		for _, p := range set[mid].Packages.Required {
-			if !installed[p] && now[p] {
+			if !installed[p] && now[p] && !slices.Contains(owned, p) {
 				owned = append(owned, p)
 			}
 		}
 		if optional {
 			for _, p := range set[mid].Packages.Optional {
-				if !installed[p] && now[p] {
+				if !installed[p] && now[p] && !slices.Contains(owned, p) {
 					owned = append(owned, p)
 				}
 			}
@@ -347,18 +354,50 @@ func moduleEnable(set map[string]*modules.Module, st modules.State, id string) e
 	if err := system.SaveState(statePath, st); err != nil {
 		return fmt.Errorf("packages installed but state not saved: %w", err)
 	}
-	if err := system.EnableServices(plan.Services); err != nil {
-		return err
-	}
-	for _, mid := range plan.Modules {
-		if miss := set[mid].MissingPaths(); len(miss) > 0 {
-			return fmt.Errorf("module %s enabled but validation failed: missing %s", mid, strings.Join(miss, ", "))
-		}
+	if err := activateModules(set, st, plan); err != nil {
+		return fmt.Errorf("activation incomplete, retry module enable %s: %w", id, err)
 	}
 	if !jsonOut {
 		fmt.Println("Done.")
 	}
 	return nil
+}
+
+func activateModules(set map[string]*modules.Module, st modules.State, plan *modules.EnablePlan) error {
+	enable, start, err := system.ServiceChanges(plan.Services, true)
+	if err != nil {
+		return err
+	}
+	if st.EnabledUnits == nil {
+		st.EnabledUnits = map[string]bool{}
+	}
+	if st.Started == nil {
+		st.Started = map[string]bool{}
+	}
+	for _, unit := range enable {
+		st.EnabledUnits[unit] = true
+	}
+	for _, unit := range start {
+		st.Started[unit] = true
+	}
+	if len(enable)+len(start) > 0 {
+		if err := system.SaveState(statePath, st); err != nil {
+			return err
+		}
+	}
+	if err := system.Services("enable", enable); err != nil {
+		return err
+	}
+	if err := system.Services("start", start); err != nil {
+		return err
+	}
+	for _, mid := range plan.Modules {
+		if miss := set[mid].MissingPaths(); len(miss) > 0 {
+			return fmt.Errorf("module %s validation failed: missing %s", mid, strings.Join(miss, ", "))
+		}
+		delete(st.Pending, mid)
+	}
+	return system.SaveState(statePath, st)
 }
 
 func moduleDisable(set map[string]*modules.Module, st modules.State, id string) error {
@@ -374,6 +413,7 @@ func moduleDisable(set map[string]*modules.Module, st modules.State, id string) 
 		fmt.Printf("Disable module: %s\n", id)
 		fmt.Printf("Remove:         %s\n", orNone(plan.Remove))
 		fmt.Printf("Keep:           %s (protected or used by another module)\n", orNone(plan.Keep))
+		fmt.Printf("Disable units:  %s\n", orNone(plan.Disable))
 		fmt.Printf("Stop services:  %s\n", orNone(plan.Services))
 		fmt.Println("Packages you had before enabling this module are never removed.")
 	}); err != nil {
@@ -388,13 +428,10 @@ func moduleDisable(set map[string]*modules.Module, st modules.State, id string) 
 	if err := confirm(); err != nil {
 		return err
 	}
-	if err := system.DisableServices(plan.Services); err != nil {
+	if err := system.RemoveModule(plan.Remove, plan.Disable, plan.Services); err != nil {
 		return err
 	}
-	if err := system.Remove(plan.Remove); err != nil {
-		return err
-	}
-	delete(st.Enabled, id)
+	plan.Commit(st)
 	return system.SaveState(statePath, st)
 }
 
@@ -505,7 +542,7 @@ func kernelCmd(args []string) error {
 		repos := system.Repos()
 		for _, k := range kernels.Known {
 			v := system.Version(k)
-			if v == "" && !kernels.Offered(k, repos) {
+			if v == "" && (!kernels.Offered(k, repos) || k == "linux-kiln" && !system.SupportsV3()) {
 				continue // not installable from the configured repos
 			}
 			rows = append(rows, row{k, v, v != "", k == running})
@@ -529,6 +566,9 @@ func kernelCmd(args []string) error {
 	if !kernels.IsKnown(k) {
 		return refused{fmt.Errorf("unknown kernel %q; choose one of %s", k, strings.Join(kernels.Known, ", "))}
 	}
+	if args[0] == "install" && k == "linux-kiln" && !system.SupportsV3() {
+		return refused{errors.New("linux-kiln requires x86-64-v3 CPU support")}
+	}
 	if args[0] == "install" && !kernels.Offered(k, system.Repos()) {
 		return refused{fmt.Errorf("%s is not in any configured repository; the kiln repository is not available yet", k)}
 	}
@@ -550,16 +590,7 @@ func kernelCmd(args []string) error {
 	if err := confirm(); err != nil {
 		return err
 	}
-	var err error
-	if args[0] == "install" {
-		err = system.Install([]string{k})
-	} else {
-		err = system.Remove([]string{k})
-	}
-	if err != nil {
-		return err
-	}
-	return system.RegenerateGrub()
+	return system.ChangeKernel(k, args[0] == "install", slices.Contains(installed, k), "/boot/grub/grub.cfg")
 }
 
 // profileCmd drives power-profiles-daemon. Its polkit policy lets the active

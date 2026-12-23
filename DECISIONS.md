@@ -72,6 +72,14 @@
   Kernels, Updates); apps get search and category filters; module switches
   show the kilnctl --dry-run plan (packages, size, services) before the
   password prompt; updates are checked on start.
+- **Kiln Hub's own look (2026-12-21)**: Kirigami dropped again, by user
+  decision (the Breeze look read as a generic Qt app). Plain Qt Quick Controls
+  (Basic) styled from the Kiln palette, so it looks the same on every desktop
+  Kiln offers, not only Plasma. Styled as an instrument panel (rows and
+  hairlines, mono labels, ON/OFF switches, a kilnctl status line; ember only
+  for state and the page's main action), after a rounded-card version read as
+  generic. Sora and Instrument Sans by family name, from /usr/share/fonts/kiln.
+  Dark only. Same pages, plan dialog and kilnctl calls.
 - **Logo: the website's K (2026-12-20)**: replaced the striped triangle, which
   read close to Arch's own triangle and blurred at panel sizes. One mark for the
   site and the OS: K with an ember half-sun. ASCII version generated from the SVG
@@ -159,8 +167,8 @@
   mkinitcpio pacman hooks don't drive, so entries would go stale after a kernel
   update. GRUB reads kernels from /boot on the root fs (snapshotted together
   with modules); luks1 because GRUB unlocks /boot. Revisit Limine later.
-- **Btrfs default, ext4 offered.** Subvolumes @, @home, @cache, @log (Calamares
-  defaults; snapper-friendly). Swap: none or file; zram-generator always.
+- **Alpha 1 guided installs use ext4.** Restore Btrfs after GRUB boots both
+  kernels and the installed system mounts the home, cache and log subvolumes. Swap: none or file; zram-generator always.
 - **Root locked on install** (releng ships empty root password); wheel + sudo.
 - **Installer location lookup on, no log upload**: the locale page pre-selects
   time zone (and from it language and keyboard) through one request to

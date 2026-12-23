@@ -1,3 +1,4 @@
+- Use ext4 for Alpha 1. In a UEFI VM with Btrfs, GRUB reported “premature end of file” on both kernels. Direct kernel boot showed missing subvolume entries in /etc/fstab, leaving the user home directory unavailable. Guided installs now use ext4. Avoid Btrfs in manual partitioning.
 - Publishing swaps the `[kiln]` database by deleting the old file and renaming the new upload; GitHub has no atomic replace. A `pacman -Sy` in that sub-second window fails and works on retry. Unchanged packages are no longer re-uploaded, so package downloads are not interrupted.
 - A package rebuilt without a version or `pkgrel` bump has the same file name but different contents; publishing warns and replaces it, and anyone mid-download gets a 404 or a checksum error. Bump `pkgrel` when rebuilding.
 - The full install is tested only in QEMU with UEFI. BIOS boot, LUKS and real hardware are untested.

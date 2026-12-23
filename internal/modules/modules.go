@@ -133,7 +133,10 @@ func depOrder(set map[string]*Module, id string) ([]string, error) {
 type State struct {
 	// Enabled maps module id to the packages that module installed itself
 	// (were absent before). Only those are ever candidates for removal.
-	Enabled map[string][]string `json:"enabled"`
+	Enabled      map[string][]string `json:"enabled"`
+	Pending      map[string]bool     `json:"pending,omitempty"`
+	Started      map[string]bool     `json:"started,omitempty"`
+	EnabledUnits map[string]bool     `json:"enabled_units,omitempty"`
 }
 
 type EnablePlan struct {
@@ -156,7 +159,7 @@ func PlanEnable(set map[string]*Module, st State, id string, installed map[strin
 	p := &EnablePlan{}
 	seen := map[string]bool{}
 	for _, mid := range order {
-		if _, on := st.Enabled[mid]; on {
+		if _, on := st.Enabled[mid]; on && !st.Pending[mid] {
 			continue
 		}
 		m := set[mid]
@@ -167,7 +170,7 @@ func PlanEnable(set map[string]*Module, st State, id string, installed map[strin
 		}
 		// Conflicts may be declared on one side only.
 		for on := range st.Enabled {
-			if slices.Contains(set[on].Conflicts.Modules, mid) {
+			if set[on] != nil && slices.Contains(set[on].Conflicts.Modules, mid) {
 				return nil, fmt.Errorf("module %q conflicts with enabled module %q; disable %q first", mid, on, on)
 			}
 		}
@@ -199,9 +202,12 @@ type DisablePlan struct {
 	Module string   `json:"module"`
 	Remove []string `json:"remove"` // packages this module installed and nobody else needs
 	Keep   []string `json:"keep"`   // owned but kept: protected or needed by another enabled module
-	// shortcut: kept packages are not handed over to the module that needs them, so they
+	// Previous shortcut: kept packages are not handed over to the module that needs them, so they
 	// stay installed after that module is disabled too; track shared ownership if users complain.
-	Services []string `json:"services"` // to disable: not used by another enabled module
+	// Commit now transfers these packages after successful removal.
+	Services []string `json:"services"` // to stop
+	Disable  []string `json:"disable_units"`
+	transfer map[string]string
 }
 
 // PlanDisable refuses if another enabled module depends on id. It never plans
@@ -211,12 +217,15 @@ func PlanDisable(set map[string]*Module, st State, id string) (*DisablePlan, err
 	if !on {
 		return nil, fmt.Errorf("module %q is not enabled", id)
 	}
-	needed := map[string]bool{}
+	needed := map[string]string{}
 	svcNeeded := map[string]bool{}
 	var dependents []string
 	for other := range st.Enabled {
 		if other == id {
 			continue
+		}
+		for _, pkg := range st.Enabled[other] {
+			needed[pkg] = other
 		}
 		m := set[other]
 		if m == nil {
@@ -226,10 +235,7 @@ func PlanDisable(set map[string]*Module, st State, id string) (*DisablePlan, err
 			dependents = append(dependents, other)
 		}
 		for _, p := range append(slices.Clone(m.Packages.Required), m.Packages.Optional...) {
-			needed[p] = true
-		}
-		for _, p := range st.Enabled[other] {
-			needed[p] = true
+			needed[p] = other
 		}
 		for _, s := range m.Services.Enable {
 			svcNeeded[s] = true
@@ -239,9 +245,12 @@ func PlanDisable(set map[string]*Module, st State, id string) (*DisablePlan, err
 		sort.Strings(dependents)
 		return nil, fmt.Errorf("cannot disable %q: required by enabled module(s) %s", id, strings.Join(dependents, ", "))
 	}
-	p := &DisablePlan{Module: id}
+	p := &DisablePlan{Module: id, transfer: map[string]string{}}
 	for _, pkg := range owned {
-		if needed[pkg] || slices.Contains(Protected, pkg) {
+		if next := needed[pkg]; next != "" || slices.Contains(Protected, pkg) {
+			if next != "" && !slices.Contains(Protected, pkg) {
+				p.transfer[pkg] = next
+			}
 			p.Keep = append(p.Keep, pkg)
 		} else {
 			p.Remove = append(p.Remove, pkg)
@@ -249,12 +258,31 @@ func PlanDisable(set map[string]*Module, st State, id string) (*DisablePlan, err
 	}
 	if m := set[id]; m != nil {
 		for _, s := range m.Services.Enable {
-			if !svcNeeded[s] {
+			if !svcNeeded[s] && st.EnabledUnits[s] {
+				p.Disable = append(p.Disable, s)
+			}
+			if !svcNeeded[s] && st.Started[s] {
 				p.Services = append(p.Services, s)
 			}
 		}
 	}
 	return p, nil
+}
+
+func (p *DisablePlan) Commit(st State) {
+	for pkg, next := range p.transfer {
+		if !slices.Contains(st.Enabled[next], pkg) {
+			st.Enabled[next] = append(st.Enabled[next], pkg)
+		}
+	}
+	for _, unit := range p.Services {
+		delete(st.Started, unit)
+	}
+	for _, unit := range p.Disable {
+		delete(st.EnabledUnits, unit)
+	}
+	delete(st.Enabled, p.Module)
+	delete(st.Pending, p.Module)
 }
 
 // MissingPaths returns validation paths that do not exist.
