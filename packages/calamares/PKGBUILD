@@ -1,12 +1,13 @@
 # Imported from the AUR (calamares 3.4.2-2). Local change: python added to
 # depends, so cmake builds the Python job modules (unpackfs, bootloader, ...).
+# Version bumped to 3.4.3 ahead of the AUR.
 # Maintainer:
 # Contributor: Rustmilian Rustmilian@proton.me
 
 _pkgname="calamares"
 pkgname="$_pkgname"
-pkgver=3.4.2
-pkgrel=3
+pkgver=3.4.3
+pkgrel=1
 pkgdesc="Distribution-independent installer framework"
 url="https://codeberg.org/Calamares/calamares"
 license=("GPL-3.0-or-later")
@@ -31,7 +32,7 @@ makedepends=(
 
 _pkgext="tar.gz"
 source=("$_pkgname-$pkgver.$_pkgext"::"$url/releases/download/v$pkgver/$_pkgname-$pkgver.$_pkgext")
-sha256sums=('733bbbb00dc9f84874bd5c22960952f317ea2537565431179fa2152b2fbfdccc')
+sha256sums=('144cbbf6bdcebfb21685950db4f0777218519df095f62f4aa392f28348110d18')
 
 build() {
   local _skip_modules=(

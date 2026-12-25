@@ -154,7 +154,7 @@
   desktops). Bar labels are text, not icon glyphs: no Nerd Font is shipped.
 - **License: MIT**, copied from the sibling KilnLinuxArch project (same contributors).
 - **One Go dependency: BurntSushi/toml** (stdlib has no TOML; spec requires TOML).
-- **Installer: Calamares 3.4.2, built from the AUR PKGBUILD** (`packages/calamares`,
+- **Installer: Calamares 3.4.3, built from the AUR PKGBUILD** (`packages/calamares`,
   python added to depends) in a disposable chroot into a local repo
   (`repo/x86_64/kiln.db`). Arch has no official Calamares package.
 - **Offline install via unpackfs**: copies the live squashfs, then kernel and
