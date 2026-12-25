@@ -4,6 +4,7 @@ import runpy
 import subprocess
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 
 root = Path(__file__).resolve().parents[1] / "archiso/airootfs"
@@ -17,6 +18,22 @@ for filename in re.findall(r"config: (shellprocess-\S+)", settings):
 
 jobs = settings.split("  - exec:", 1)[1].splitlines()
 assert jobs.index("      - desktopcheck") < jobs.index("      - partition")
+steps = [line.split("#")[0].strip() for line in jobs]
+assert steps.index("- shellprocess@cleanup") < steps.index("- packages")
+packages_config = (config / "modules/packages.conf").read_text().splitlines()
+for setting in ("skip_if_no_internet", "update_db", "update_system"):
+    assert f"{setting}: true" in packages_config
+postinstall = (root / "usr/local/lib/installer/postinstall").read_text()
+command, = re.findall(r"^sed -i .* /etc/pacman\.conf$", postinstall, re.M)
+with TemporaryDirectory() as directory:
+    conf = Path(directory) / "pacman.conf"
+    original = (root.parent / "pacman.conf").read_text()
+    conf.write_text(original)
+    for _ in range(2):
+        subprocess.run(["bash", "-ec", command.replace("/etc/pacman.conf", "pacman.conf")],
+                       cwd=directory, check=True)
+        assert conf.read_text() == original.replace("#[multilib]\n#Include", "[multilib]\nInclude")
+        assert "\n[multilib]\nInclude = /etc/pacman.d/mirrorlist" in conf.read_text()
 module = root / "usr/lib/calamares/modules/desktopcheck"
 assert (module / "module.desc").is_file()
 storage = {}
@@ -41,6 +58,25 @@ systemctl() { echo "$*"; }
 install() { :; }
 """
 command = command.replace("cat > /etc/pacman.d/hooks/00-kiln-snapshot.hook", "cat")
+with TemporaryDirectory() as directory:
+    boot = Path(directory)
+    (boot / "grub").mkdir()
+    menu = boot / "grub/grub.cfg"
+    menu.write_text("  linux /boot/vmlinuz-linux-kiln root=UUID=test\n")
+    (boot / "vmlinuz-linux").write_text("kernel")
+    guard, command = command.split("fs=$(stat", 1)
+    command = "fs=$(stat" + command
+    guard = guard.replace("/boot/", directory + "/")
+    def boot_ok():
+        return subprocess.run(["sh", "-c", stubs + """
+grub-script-check() { :; }
+grep() { /usr/bin/grep "$@"; }
+""" + guard], capture_output=True).returncode == 0
+    assert not boot_ok()
+    (boot / "initramfs-linux.img").write_text("initramfs")
+    assert not boot_ok()
+    menu.write_text("  linux /boot/vmlinuz-linux root=UUID=test\n")
+    assert boot_ok()
 assert ">" not in command
 for fs in ("ext2/ext3", "btrfs"):
     output = subprocess.check_output(["sh", "-c", f"fs={fs}\n" + stubs + command], text=True)

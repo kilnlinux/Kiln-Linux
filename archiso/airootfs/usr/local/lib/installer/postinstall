@@ -40,6 +40,10 @@ passwd -l root
 pacman-key --init
 pacman-key --populate   # every keyring installed: archlinux and kiln
 
+# Enable Steam's repository before Calamares runs its online full upgrade.
+# Offline installs fetch the database on the first full update.
+sed -i '/^#\[multilib\]$/{s/^#//;n;s/^#Include/Include/;}' /etc/pacman.conf
+
 # Calamares writes the chosen layout for X11; Plasma reads kxkbrc. /etc/xdg is the
 # system default every new user inherits until they change it in System Settings.
 kbd=/etc/X11/xorg.conf.d/00-keyboard.conf

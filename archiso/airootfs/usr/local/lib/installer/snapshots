@@ -1,6 +1,15 @@
 #!/bin/sh
 set -e
 trap 'rm -rf /usr/local/lib/installer' EXIT
+# Verify the stock fallback before reporting a successful installation.
+for file in /boot/vmlinuz-linux /boot/initramfs-linux.img /boot/grub/grub.cfg; do
+    [ -s "$file" ] || { echo "Missing or empty boot file: $file" >&2; exit 1; }
+done
+grub-script-check /boot/grub/grub.cfg
+grep -Eq '^[[:space:]]*linux(efi)?[[:space:]]+[^[:space:]]*/vmlinuz-linux[[:space:]]' /boot/grub/grub.cfg || {
+    echo "GRUB has no stock Linux entry" >&2
+    exit 1
+}
 fs=$(stat -f -c %T /)
 [ "$fs" = btrfs ] || exit 0
 snapper --no-dbus -c root create-config /

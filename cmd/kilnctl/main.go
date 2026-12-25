@@ -44,6 +44,7 @@ const usage = `Usage: kilnctl [flags] <command>
 
 Commands:
   info                       system summary
+  doctor                     check packages, services, mounts and boot files
   module list                all modules and whether enabled
   module show <id>           module definition
   module status              enabled modules and validation results
@@ -53,6 +54,7 @@ Commands:
   app install|remove <id>    install or remove a curated app
   kernel list                managed kernels, installed and running
   kernel install|remove <k>  linux, linux-lts, linux-zen, linux-hardened
+  update history             last 100 package changes
   update check               pending upgrades (no root needed)
   update apply               full system upgrade (pacman -Syu)
   profile list               power profiles and which is active
@@ -108,6 +110,11 @@ func dispatch(args []string) error {
 		return flag.ErrHelp
 	}
 	switch args[0] {
+	case "doctor":
+		if len(args) != 1 {
+			return flag.ErrHelp
+		}
+		return doctor()
 	case "info":
 		return info()
 	case "app":
@@ -291,21 +298,26 @@ func moduleEnable(set map[string]*modules.Module, st modules.State, id string) e
 	if err != nil {
 		return refused{err}
 	}
-	size, err := system.InstalledSize(plan.Install)
+	resolved, download, err := system.ResolveInstall(plan.Install)
 	if err != nil {
 		return refused{fmt.Errorf("%w\n(a package may be in a repository that is not enabled, e.g. [multilib])", err)}
 	}
+	size, err := system.InstalledSize(resolved)
+	if err != nil {
+		return refused{err}
+	}
 	out := struct {
 		*modules.EnablePlan
+		DownloadSize  int64 `json:"download_size_bytes"`
 		InstalledSize int64 `json:"installed_size_bytes"`
 		DryRun        bool  `json:"dry_run"`
-	}{plan, size, dryRun}
+	}{plan, download, size, dryRun}
 	if err := emit(out, func() {
 		fmt.Printf("Enable modules: %s\n", strings.Join(plan.Modules, ", "))
 		fmt.Printf("Install:        %s\n", orNone(plan.Install))
 		fmt.Printf("Already there:  %s (never removed by kilnctl)\n", orNone(plan.Present))
 		fmt.Printf("Services:       %s\n", orNone(plan.Services))
-		fmt.Printf("Disk usage:     at least %s (plus dependencies)\n", human(size))
+		fmt.Printf("With dependencies: %s download, about %s installed (excluding system updates)\n", human(download), human(size))
 		fmt.Println("Note: installing runs a full system upgrade (pacman -Syu), as Arch requires.")
 	}); err != nil {
 		return err
@@ -642,6 +654,8 @@ func updateCmd(args []string) error {
 		return flag.ErrHelp
 	}
 	switch args[0] {
+	case "history":
+		return history("/var/log/pacman.log")
 	case "check":
 		ups, err := system.CheckUpdates()
 		if err != nil {
@@ -666,7 +680,20 @@ func updateCmd(args []string) error {
 		if err := confirm(); err != nil {
 			return err
 		}
-		return system.Upgrade()
+		if err := system.Upgrade(); err != nil {
+			return err
+		}
+		if _, err := os.Stat("/run/archiso"); !os.IsNotExist(err) {
+			return err
+		}
+		installed, err := system.Installed()
+		if err != nil {
+			return fmt.Errorf("upgrade completed but boot check failed: %w", err)
+		}
+		if issues := checkBoot("/boot", installed); len(issues) > 0 {
+			return fmt.Errorf("upgrade completed; repair before reboot: %s", strings.Join(issues, ", "))
+		}
+		return nil
 	}
 	return flag.ErrHelp
 }

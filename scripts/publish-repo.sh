@@ -21,16 +21,17 @@ src=repo/x86_64
 [[ -f $src/kiln.db.tar.gz ]] || { echo "publish: $src has no database; run 'sudo make packages'" >&2; exit 1; }
 # Publish exactly the packages the local database lists (the newest build of
 # each), never stale files lying next to them. Debug packages stay local.
-mapfile -t pkgs < <(tar -xzOf "$src/kiln.db.tar.gz" --wildcards '*/desc' |
-    awk 'f {print; f=0} /^%FILENAME%$/ {f=1}' | grep -v -- '-debug-' | sort)
-((${#pkgs[@]})) || { echo "publish: the database lists no packages" >&2; exit 1; }
+listing=$(tar -xzOf "$src/kiln.db.tar.gz" --wildcards '*/desc' |
+    awk 'f {if (NF && !/-debug-/) print; f=0} /^%FILENAME%$/ {f=1}' | sort)
+[[ -n $listing ]] || { echo "publish: the database lists no packages" >&2; exit 1; }
+mapfile -t pkgs <<<"$listing"
 
 out=build/publish
 rm -rf "$out"; mkdir -p "$out"
 for p in "${pkgs[@]}"; do
     # GitHub rewrites unusual characters in asset names (an epoch's ':'), which
     # would break pacman's download URL.
-    [[ $p =~ ^[A-Za-z0-9._+-]+$ ]] || { echo "publish: $p: name GitHub cannot serve unchanged" >&2; exit 1; }
+    [[ $p =~ ^[A-Za-z0-9._+-]+\.pkg\.tar\.zst$ ]] || { echo "publish: $p: name GitHub cannot serve unchanged" >&2; exit 1; }
     cp "$src/$p" "$out/"
     gpg --batch --yes --local-user "$key" --detach-sign --no-armor "$out/$p"
 done
@@ -48,24 +49,34 @@ gh release view "$tag" -R "$gh_repo" >/dev/null 2>&1 ||
 # A package already online with the same SHA-256 is skipped with its .sig: the
 # old signature still matches it, and re-uploading would make it 404 for the
 # whole upload (minutes for linux-kiln). --clobber is left for changed files.
+release_id=$(gh api "repos/$gh_repo/releases/tags/$tag" -q .id)
+assets=$(gh api "repos/$gh_repo/releases/$release_id/assets" --paginate -q '.[] | "\(.name) \(.digest)"')
 declare -A online
-while read -r name digest; do online[$name]=${digest#sha256:}; done < <(
-    gh api "repos/$gh_repo/releases/tags/$tag" -q '.assets[] | "\(.name) \(.digest)"')
+while read -r name digest; do
+    [[ -n $name ]] && online[$name]=$digest
+done <<<"$assets"
 upload=()
 for p in "${pkgs[@]}"; do
-    if [[ ${online[$p]:-} == "$(sha256sum "$out/$p" | cut -d' ' -f1)" ]]; then
+    if [[ -v online[$p] ]]; then
+        digest=$(sha256sum "$out/$p")
+        if [[ ${online[$p]} != "sha256:${digest%% *}" ]]; then
+            echo "publish: cannot verify identical contents for $p; check the remote digest or bump pkgrel" >&2
+            exit 1
+        fi
         echo "publish: $p unchanged, skipped"
+    elif [[ -v online[$p.sig] ]]; then
+        echo "publish: orphan signature $p.sig; inspect the release before retrying" >&2
+        exit 1
     else
-        [[ -n ${online[$p]:-} ]] && echo "publish: warning: $p is online with different contents; bump pkgrel next time" >&2
-        upload+=("$out/$p" "$out/$p.sig")
+        upload+=("$out/$p")
     fi
+    [[ -v online[$p.sig] ]] || upload+=("$out/$p.sig")
 done
-((${#upload[@]})) && gh release upload "$tag" -R "$gh_repo" --clobber "${upload[@]}"
+((${#upload[@]})) && gh release upload "$tag" -R "$gh_repo" "${upload[@]}"
 
 # Database: upload under a temporary name, then swap it in by renaming. pacman
 # can only miss it between the delete and the rename, not for a whole upload.
 # shortcut: GitHub has no atomic replace, so a sub-second gap remains; pacman -Sy retries fix it.
-release_id=$(gh api "repos/$gh_repo/releases/tags/$tag" -q .id)
 for f in kiln.db kiln.db.sig kiln.files kiln.files.sig; do
     cp "$out/$f" "$out/$f.new"
     gh release upload "$tag" -R "$gh_repo" --clobber "$out/$f.new"

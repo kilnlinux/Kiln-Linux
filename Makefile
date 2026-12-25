@@ -1,11 +1,12 @@
 # Project commands. `make help` lists them.
 GO ?= go
-.PHONY: help doctor build test packages keygen publish iso run run-disk clean
+.PHONY: help doctor build test test-boot packages keygen publish iso run run-disk clean
 
 help:
 	@echo "doctor  check build tools"
 	@echo "build   build bin/kilnctl"
-	@echo "test    go vet + go test + module definition check"
+	@echo "test    installer, publisher, Go tests and lint"
+	@echo "test-boot boot latest ISO offline in UEFI and BIOS"
 	@echo "packages build packages/* in a clean chroot into repo/ (sudo make packages)"
 	@echo "keygen  create the package signing key (once; asks for a passphrase)"
 	@echo "publish sign repo/ and upload it as the online [kiln] repository"
@@ -25,9 +26,13 @@ build:
 
 test:
 	python3 scripts/test-installer.py
+	bash scripts/test-publish.sh
 	$(GO) vet ./cmd/... ./internal/...
 	$(GO) test ./cmd/... ./internal/...
 	@if command -v shellcheck >/dev/null; then shellcheck scripts/*.sh archiso/profiledef.sh; fi
+
+test-boot:
+	bash scripts/test-boot.sh
 
 packages:
 	./scripts/build-packages.sh

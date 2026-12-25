@@ -83,3 +83,19 @@ func TestGrubChecksKernelEntries(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestResolveInstall(t *testing.T) {
+	fakeTools(t, map[string]string{"pacman": `case "$1" in
+ -Sp) printf 'dep 15\napp 50\n' ;;
+ -Si) [ "$*" = "-Si -- dep app" ] || exit 1
+     printf 'Installed Size : 1.0 KiB\nInstalled Size : 2.0 KiB\n' ;;
+ *) exit 1 ;;
+ esac`})
+	names, download, err := ResolveInstall([]string{"app"})
+	if err != nil || download != 65 {
+		t.Fatal(download, err)
+	}
+	if installed, err := InstalledSize(names); err != nil || installed != 3072 {
+		t.Fatal(installed, err)
+	}
+}

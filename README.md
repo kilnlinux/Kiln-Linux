@@ -53,7 +53,7 @@ Honest status, updated with every change. Details are in [PROGRESS.md](PROGRESS.
 
 | | Status |
 |---|---|
-| Live ISO (Plasma 6, Wayland) | ✅ Builds and boots in QEMU |
+| Live ISO (Plasma 6, Wayland) | ✅ Boots offline to Kiln Welcome in QEMU with UEFI and BIOS (December 23 ISO) |
 | `kilnctl` CLI and module planner | ✅ Unit-tested; dry runs checked against a real pacman database |
 | Kiln Hub, Kiln Welcome | ✅ Run on the live ISO |
 | Mars theme: colours, login screen, wallpapers | ✅ Seen on the live ISO |
@@ -98,6 +98,8 @@ $ sudo kilnctl module enable gaming
 $ kilnctl module list
 $ kilnctl app install obs                  # curated apps
 $ kilnctl kernel install linux-lts         # add a fallback kernel
+$ kilnctl doctor                          # read-only diagnostics
+$ kilnctl update history                  # last 100 package changes
 $ kilnctl update check
 $ kilnctl profile list                     # powersave, balanced, performance
 $ kilnctl profile set performance          # no root needed
@@ -127,9 +129,22 @@ make doctor          # check for go, archiso, qemu, edk2-ovmf, rsvg-convert
 make build test      # build kilnctl and run the unit tests
 sudo make packages   # build packages/* in a clean chroot into repo/ (ONLY=name for one)
 sudo make iso        # out/kiln-YYYY.MM.DD-x86_64.iso and SHA256SUMS
+make test-boot       # offline UEFI and BIOS smoke tests (KVM, OVMF, socat, Tesseract English)
 make run             # boot the ISO in QEMU/KVM (UEFI, disposable 32 GB disk)
 make run-disk        # boot whatever the installer put on that disk
 ```
+
+### Checking an installation
+
+Kiln Hub’s **System health** runs `kilnctl doctor`. It reports pacman database
+errors, failed services, fstab problems and missing or empty kernel and initramfs
+files. Live sessions skip boot file checks. `kilnctl update apply` repeats the
+boot file check after an upgrade. A failed check leaves the upgrade installed.
+Repair missing files before restarting.
+
+New installs enable [multilib]. After an offline install, run a full update
+before previewing Gaming. Module estimates include dependencies using the local
+sync databases. They exclude unrelated upgrades and can change after refresh.
 
 ### Updates for users: the `[kiln]` repository
 
