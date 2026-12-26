@@ -1,5 +1,0 @@
----
-type: job
-name: desktopcheck
-interface: python
-script: main.py

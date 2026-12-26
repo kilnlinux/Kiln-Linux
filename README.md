@@ -59,7 +59,6 @@ Honest status, updated with every change. Details are in [PROGRESS.md](PROGRESS.
 | Mars theme: colours, login screen, wallpapers | ✅ Seen on the live ISO |
 | Power profiles (`kilnctl profile`) | 🚧 Tested on a dev machine, not yet on the ISO |
 | Graphical installer (Calamares) | ✅ Installs to disk in QEMU (UEFI); reboot, login and `pacman -Syu` work. Not yet on real hardware, BIOS or LUKS |
-| Extra desktops in the installer (GNOME, Xfce, COSMIC, Hyprland, …) | 🚧 Untested |
 | `linux-kiln` performance kernel | 🚧 Optional; needs the Kiln repository |
 | Signed `[kiln]` package repository and update notifications | 🚧 Published; `pacman -Syu` from it works in QEMU. Update notifications not yet verified on an installed system |
 | Btrfs root snapshots | Experimental. Use ext4 for Alpha 1. See [known issues](KNOWN_ISSUES.md). |

@@ -7,6 +7,11 @@
 - Mocked publisher tests cover missing or changed digests and interrupted signature uploads.
 - Shared package ownership transfer already has regression coverage in `TestSharedOwnershipUntilLastDisable`.
 
+## 2026-12-25
+
+- The December 25 ISO, with Calamares 3.4.3 and `linux-kiln` 7.3.11, reached Kiln Welcome offline under UEFI and BIOS in QEMU. Installation from it is untested.
+- Removed the installer's Desktops page: Plasma only. Needs a rebuilt ISO.
+
 ## Done (2026-12-20)
 - archiso profile: KDE Plasma 6 Wayland (SDDM autologin), Konsole, Dolphin, Kate,
   Firefox, PipeWire, NetworkManager, Mesa/Vulkan. (Hyprland + Quickshell dropped
@@ -39,7 +44,7 @@
 - Missing vs CachyOS: background update notifier (cachy-update), Arch news
   before updating, AUR.
 
-## Installer desktops (2026-12-20, untested)
+## Installer desktops (2026-12-20, untested, removed 2026-12-25)
 - Desktops page (netinstall) + packages step; test with and without network.
 
 ## Mars theme (2026-12-20)

@@ -1,11 +1,8 @@
-"""Check installer wiring and desktop choices without starting Calamares."""
+"""Check installer wiring without starting Calamares."""
 import re
-import runpy
 import subprocess
-import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from types import SimpleNamespace
 
 root = Path(__file__).resolve().parents[1] / "archiso/airootfs"
 config = root / "etc/calamares"
@@ -17,13 +14,13 @@ for filename in re.findall(r"config: (shellprocess-\S+)", settings):
         subprocess.run(["bash", "-n", root / helper[1:]], check=True)
 
 jobs = settings.split("  - exec:", 1)[1].splitlines()
-assert jobs.index("      - desktopcheck") < jobs.index("      - partition")
 steps = [line.split("#")[0].strip() for line in jobs]
 assert steps.index("- shellprocess@cleanup") < steps.index("- packages")
 packages_config = (config / "modules/packages.conf").read_text().splitlines()
 for setting in ("skip_if_no_internet", "update_db", "update_system"):
     assert f"{setting}: true" in packages_config
 postinstall = (root / "usr/local/lib/installer/postinstall").read_text()
+assert "Session=/usr/share/wayland-sessions/plasma.desktop" in postinstall
 command, = re.findall(r"^sed -i .* /etc/pacman\.conf$", postinstall, re.M)
 with TemporaryDirectory() as directory:
     conf = Path(directory) / "pacman.conf"
@@ -34,17 +31,6 @@ with TemporaryDirectory() as directory:
                        cwd=directory, check=True)
         assert conf.read_text() == original.replace("#[multilib]\n#Include", "[multilib]\nInclude")
         assert "\n[multilib]\nInclude = /etc/pacman.d/mirrorlist" in conf.read_text()
-module = root / "usr/lib/calamares/modules/desktopcheck"
-assert (module / "module.desc").is_file()
-storage = {}
-sys.modules["libcalamares"] = SimpleNamespace(globalstorage=SimpleNamespace(value=storage.get))
-check = runpy.run_path(str(module / "main.py"))["run"]
-for online in (True, False):
-    storage["hasInternet"] = online
-    for packages in ([], ["gnome"]):
-        storage["packageOperations"] = [{"install": packages}]
-        assert bool(check()) == (bool(packages) and not online)
-
 assert jobs.index("      - bootloader") < jobs.index("      - shellprocess@snapshots") < jobs.index("      - umount")
 command = (root / "usr/local/lib/installer/snapshots").read_text()
 # Stub system changes and capture the generated hook on stdout.

@@ -176,6 +176,10 @@
   Europe/London. Nothing is stored or uploaded; no log upload server. (2026-12-20:
   was off; turned on at the owner's request.)
   The only request is the welcome page's internet check (archlinux.org).
+- **Plasma only (2026-12-25)**: the installer no longer offers extra desktops.
+  All nine were untested, and each adds a session and theme to maintain. Users
+  can add desktops with pacman. The wallpaper defaults and the Hyprland configs
+  stay in the image for them. Supersedes the next entry.
 - **Extra desktops at install time (2026-12-20)**: Calamares netinstall page
   offers GNOME, Xfce, Cinnamon, MATE, LXQt, Budgie, COSMIC, Hyprland, Sway on
   top of the offline Plasma base. Online only (`packages` skips without
