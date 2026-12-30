@@ -2,3 +2,4 @@
 - Publishing swaps the `[kiln]` database by deleting the old file and renaming the new upload; GitHub has no atomic replace. A `pacman -Sy` in that sub-second window fails and works on retry. Unchanged packages are no longer re-uploaded, so package downloads are not interrupted.
 - A package rebuilt without a version or `pkgrel` bump has the same file name but different contents; publishing refuses to replace it. Bump `pkgrel` when rebuilding.
 - The full install is tested only in QEMU with UEFI. BIOS installation, LUKS and real hardware are untested.
+- Disabling a module fails if an app installed later depends on one of its packages, because pacman refuses the removal. Remove that app first, then disable the module.
