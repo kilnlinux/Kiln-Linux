@@ -131,12 +131,12 @@ def ash():
     svg("ash", "".join(body), grain=0.06, seed=13)
 
 
-def mark(name, bg, fg, grain):
-    """The K mark, large and cropped by the bottom-right edge."""
+def mark(name, bg, grain):
+    """The Kiln logo (branding/logo/mark.svg), large and cropped by the bottom-right edge."""
+    logo = open(os.path.join(OUT, "..", "logo", "mark.svg")).read()
+    shapes = logo[logo.index("</title>") + 8:logo.rindex("</svg>")]
     body = (f'<rect width="{W}" height="{H}" fill="{bg}"/>'
-            f'<g transform="translate(1700 300) scale(36)"><g fill="{fg}">'
-            '<path d="M10 8h9v48h-9z"/><path d="M19 29.5 42.5 8H55L27.5 32.5z"/><path d="M27.5 31.5 55 56H42.5L19 34.5z"/></g>'
-            '<path fill="#E76B36" d="M37 32a8 8 0 0 1 16 0z"/></g>')
+            f'<g transform="translate(1700 300) scale(36)">{shapes}</g>')
     svg(name, body, grain=grain, seed=17)
 
 
@@ -218,6 +218,6 @@ if __name__ == "__main__":
     rings()
     tenmoku()
     ash()
-    mark("mark-dark", CHAR, BONE, 0.08)
-    mark("mark-light", BONE, "#1a1a1a", 0.05)
+    mark("mark-dark", CHAR, 0.08)
+    mark("mark-light", BONE, 0.05)
     volcano()

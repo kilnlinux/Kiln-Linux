@@ -82,8 +82,8 @@
   Dark only. Same pages, plan dialog and kilnctl calls.
 - **Logo: the website's K (2026-12-20)**: replaced the striped triangle, which
   read close to Arch's own triangle and blurred at panel sizes. One mark for the
-  site and the OS: K with an ember half-sun. ASCII version generated from the SVG
-  geometry by scripts/logo-ascii.py.
+  site and the OS: K with an ember half-sun. Replaced by the planet logo
+  (2026-12-30): orange planet, red crescent and moon, drawn by scripts/logo.py.
 - **Release codename "Mars" (2026-12-20)**: like Debian's "trixie". Kiln is
   rolling, so the codename names the release series, not a frozen version. Set
   once in branding.env (DISTRO_CODENAME); appears in os-release (VERSION,

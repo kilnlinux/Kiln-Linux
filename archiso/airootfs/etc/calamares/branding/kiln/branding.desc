@@ -22,8 +22,8 @@ strings:
 
 images:
     productIcon: "icon.svg"
-    productLogo: "mark-light.svg"     # sidebar, on the dark background
-    productWelcome: "mark-light.svg"  # welcome page; the live desktop uses the dark Mars colours
+    productLogo: "mark.svg"     # sidebar; icon.svg and mark.svg come from branding/logo (install-theme.sh)
+    productWelcome: "mark.svg"  # welcome page
 
 style:
     SidebarBackground: "@BG@"

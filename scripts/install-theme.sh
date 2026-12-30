@@ -116,7 +116,7 @@ credit=""
 t=$root/usr/share/sddm/themes/$DISTRO_ID
 install -d "$t"
 cp -r branding/sddm/kiln/. "$t/"
-install -m644 branding/logo/mark-light.svg "$t/logo.svg"
+install -m644 branding/logo/mark.svg "$t/logo.svg"
 printf '[General]\nbackground=%s\nlogo=logo.svg\nproductName=%s\ncredit=%s\n' \
     "$default_path" "$DISTRO_NAME" "$credit" > "$t/theme.conf"
 sed -i "s|^Theme-Id=.*|Theme-Id=$DISTRO_ID|; s|^Name=.*|Name=$DISTRO_NAME|" "$t/metadata.desktop"
@@ -138,6 +138,9 @@ printf '[Greeter][Wallpaper][org.kde.image][General]\nImage=file://%s\n' "$defau
 
 # Installer slideshow background.
 shrink "$root/etc/calamares/branding/kiln/slide.png" 1280 720
+# Installer icon and logo (branding.desc), from branding/logo.
+install -m644 branding/logo/kiln.svg "$root/etc/calamares/branding/kiln/icon.svg"
+install -m644 branding/logo/mark.svg "$root/etc/calamares/branding/kiln/mark.svg"
 
 # BIOS boot menu background: syslinux needs exactly 640x480.
 shrink "$stage/syslinux/splash.png" 640 480
@@ -152,7 +155,7 @@ shrink "$grub/wallpaper.png" 1920 1080
 printf '<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080"><defs><linearGradient id="g"><stop offset="0" stop-color="#090807" stop-opacity="0.94"/><stop offset="0.5" stop-color="#090807" stop-opacity="0.66"/><stop offset="1" stop-color="#090807" stop-opacity="0.2"/></linearGradient></defs><image href="wallpaper.png" width="1920" height="1080"/><rect width="1920" height="1080" fill="url(#g)"/></svg>' > "$grub/.bg.svg"
 rsvg-convert "$grub/.bg.svg" -o "$grub/background.png"
 rm -f "$grub/.bg.svg" "$grub/wallpaper.png"
-rsvg-convert -h 52 branding/logo/mark-light.svg -o "$grub/mark.png"
+rsvg-convert -h 52 branding/logo/mark.svg -o "$grub/mark.png"
 # Selected entry: a basalt plate with an ember edge on the left (9-slice). The left
 # slices are 24 px wide: GRUB puts the text right after them, so they are its indent.
 plate='<rect width="24" height="4" fill="#211b18" fill-opacity="0.85"/>'
