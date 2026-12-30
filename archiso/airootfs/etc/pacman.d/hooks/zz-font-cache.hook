@@ -1,0 +1,14 @@
+# remove from airootfs!
+# airootfs ships /usr/share/fonts/@DISTRO_ID@ before pacstrap. SOURCE_DATE_EPOCH gives every
+# directory the same timestamp, so fc-cache keeps an early cache that lacks the packaged fonts.
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Path
+Target = usr/share/fonts/*
+
+[Action]
+Description = Rebuilding the font cache from scratch...
+When = PostTransaction
+Depends = fontconfig
+Exec = /usr/bin/fc-cache -rs

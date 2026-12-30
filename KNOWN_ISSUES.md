@@ -3,3 +3,4 @@
 - A package rebuilt without a version or `pkgrel` bump has the same file name but different contents; publishing refuses to replace it. Bump `pkgrel` when rebuilding.
 - The full install is tested only in QEMU with UEFI. BIOS installation, LUKS and real hardware are untested.
 - Disabling a module fails if an app installed later depends on one of its packages, because pacman refuses the removal. Remove that app first, then disable the module.
+- Alpha 1 ISOs and systems installed from them have an incomplete font cache: most text uses Sora, and password dots show as boxes. Run `sudo fc-cache -f` and log in again. Fixed in ISOs built after December 30, 2026 16:07 CST.
