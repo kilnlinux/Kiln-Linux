@@ -63,6 +63,10 @@ grep -rlE '@(DISTRO_[A-Z_]+|ACCENT|BG|FG)(_HEX|_RGB)?@' "$stage" | xargs -r sed 
 root=$stage/airootfs
 install -Dm644 branding/logo/logo.txt "$root/usr/share/${DISTRO_ID}/logo"
 install -Dm644 branding/logo/kiln.svg "$root/usr/share/icons/hicolor/scalable/apps/${DISTRO_ID}.svg"
+# Small sizes get the drawing with a wider gap and larger moon (scripts/logo.py).
+for s in 16 22 24; do
+    install -Dm644 branding/logo/kiln-small.svg "$root/usr/share/icons/hicolor/${s}x${s}/apps/${DISTRO_ID}.svg"
+done
 # Applied by airootfs/etc/pacman.d/hooks/os-release.hook (filesystem owns /usr/lib/os-release).
 cat > "$root/usr/share/${DISTRO_ID}/os-release" <<OS
 NAME="${DISTRO_PRETTY_NAME}"

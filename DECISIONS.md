@@ -82,8 +82,8 @@
   Dark only. Same pages, plan dialog and kilnctl calls.
 - **Logo: the website's K (2026-12-20)**: replaced the striped triangle, which
   read close to Arch's own triangle and blurred at panel sizes. One mark for the
-  site and the OS: K with an ember half-sun. ASCII version generated from the SVG
-  geometry by scripts/logo-ascii.py.
+  site and the OS: K with an ember half-sun. Replaced by the planet logo
+  (2026-12-30): orange planet, red crescent and moon, drawn by scripts/logo.py.
 - **Release codename "Mars" (2026-12-20)**: like Debian's "trixie". Kiln is
   rolling, so the codename names the release series, not a frozen version. Set
   once in branding.env (DISTRO_CODENAME); appears in os-release (VERSION,
@@ -154,7 +154,7 @@
   desktops). Bar labels are text, not icon glyphs: no Nerd Font is shipped.
 - **License: MIT**, copied from the sibling KilnLinuxArch project (same contributors).
 - **One Go dependency: BurntSushi/toml** (stdlib has no TOML; spec requires TOML).
-- **Installer: Calamares 3.4.2, built from the AUR PKGBUILD** (`packages/calamares`,
+- **Installer: Calamares 3.4.3, built from the AUR PKGBUILD** (`packages/calamares`,
   python added to depends) in a disposable chroot into a local repo
   (`repo/x86_64/kiln.db`). Arch has no official Calamares package.
 - **Offline install via unpackfs**: copies the live squashfs, then kernel and
@@ -176,6 +176,10 @@
   Europe/London. Nothing is stored or uploaded; no log upload server. (2026-12-20:
   was off; turned on at the owner's request.)
   The only request is the welcome page's internet check (archlinux.org).
+- **Plasma only (2026-12-25)**: the installer no longer offers extra desktops.
+  All nine were untested, and each adds a session and theme to maintain. Users
+  can add desktops with pacman. The wallpaper defaults and the Hyprland configs
+  stay in the image for them. Supersedes the next entry.
 - **Extra desktops at install time (2026-12-20)**: Calamares netinstall page
   offers GNOME, Xfce, Cinnamon, MATE, LXQt, Budgie, COSMIC, Hyprland, Sway on
   top of the offline Plasma base. Online only (`packages` skips without

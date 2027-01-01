@@ -1,5 +1,17 @@
 # Progress
 
+## 2026-12-24
+
+- The December 23 ISO reached Kiln Welcome offline under UEFI and BIOS in QEMU. Run `make test-boot` to repeat.
+- Source changes awaiting a rebuilt ISO include installer boot file checks, multilib, system health, package history, dependency estimates and checks after updates.
+- Mocked publisher tests cover missing or changed digests and interrupted signature uploads.
+- Shared package ownership transfer already has regression coverage in `TestSharedOwnershipUntilLastDisable`.
+
+## 2026-12-25
+
+- The December 25 ISO, with Calamares 3.4.3 and `linux-kiln` 7.3.11, reached Kiln Welcome offline under UEFI and BIOS in QEMU. Installation from it is untested.
+- Removed the installer's Desktops page: Plasma only. Needs a rebuilt ISO.
+
 ## Done (2026-12-20)
 - archiso profile: KDE Plasma 6 Wayland (SDDM autologin), Konsole, Dolphin, Kate,
   Firefox, PipeWire, NetworkManager, Mesa/Vulkan. (Hyprland + Quickshell dropped
@@ -32,7 +44,7 @@
 - Missing vs CachyOS: background update notifier (cachy-update), Arch news
   before updating, AUR.
 
-## Installer desktops (2026-12-20, untested)
+## Installer desktops (2026-12-20, untested, removed 2026-12-25)
 - Desktops page (netinstall) + packages step; test with and without network.
 
 ## Mars theme (2026-12-20)
@@ -60,17 +72,14 @@
   `pacman -Syu` against core, extra and the published [kiln] work.
 
 ## Not verified
-- Install on real hardware, BIOS boot, LUKS.
+- Install on real hardware, BIOS installation, LUKS.
 - Real (non-dry-run) module enable/disable.
 
 ## Known issues / limits
-- A package shared by two modules stays installed after both are disabled
-  (see `shortcut:` in internal/modules). Safe direction.
-- Disk estimate excludes dependencies.
-- gaming module needs [multilib]; failure is reported, not fixed.
-- No Polkit backend yet: changes need sudo.
+- Test real Hub changes through pkexec on an installed VM.
+- Btrfs remains experimental. See KNOWN_ISSUES.md.
 
 ## Next
-1. Real module enable/disable and `kilnctl profile set` on the installed VM; `make publish` so [kiln] matches the ISO.
-2. Phase 2 installer decision (see DECISIONS.md), Limine + Btrfs + snapper defaults.
-3. `kilnctl update` (preview, snapshot, -Syu, kernel/initramfs check).
+1. Rebuild the packages and ISO. Repeat the install, reboot, login and update tests.
+2. Test module enable and disable, power profiles and failed upgrades in a disposable VM.
+3. Verify Btrfs subvolume mounts and GRUB boot before enabling rollback.

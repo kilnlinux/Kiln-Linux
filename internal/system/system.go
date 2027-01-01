@@ -31,8 +31,35 @@ func Installed() (map[string]bool, error) {
 	return set, nil
 }
 
+// ResolveInstall uses the local sync databases without refreshing or changing them.
+// The actual full upgrade may also download unrelated updates.
+func ResolveInstall(pkgs []string) ([]string, int64, error) {
+	if len(pkgs) == 0 {
+		return nil, 0, nil
+	}
+	cmd := exec.Command("pacman", append([]string{"-Sp", "--needed", "--noconfirm", "--print-format", "%n %s", "--"}, pkgs...)...)
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+	out, err := cmd.Output()
+	if err != nil {
+		return nil, 0, fmt.Errorf("pacman -Sp: %w: %s", err, strings.TrimSpace(stderr.String()))
+	}
+	var names []string
+	var total int64
+	for line := range strings.SplitSeq(strings.TrimSpace(string(out)), "\n") {
+		name, size, _ := strings.Cut(line, " ")
+		n, err := strconv.ParseInt(size, 10, 64)
+		if err != nil || n < 0 || name == "" {
+			return nil, 0, fmt.Errorf("unexpected pacman package size: %q", line)
+		}
+		names = append(names, name)
+		total += n
+	}
+	return names, total, nil
+}
+
 // InstalledSize sums "Installed Size" from the sync databases for pkgs.
-// Dependencies pulled in by pacman are not counted, so this is a lower bound.
+// Dependencies are included when pkgs comes from ResolveInstall.
 func InstalledSize(pkgs []string) (int64, error) {
 	if len(pkgs) == 0 {
 		return 0, nil
