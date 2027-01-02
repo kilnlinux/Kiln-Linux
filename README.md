@@ -21,6 +21,12 @@ Release: **Mars** · rolling · x86-64 · [MIT](LICENSE)
 
 ---
 
+## Download
+
+[Mars Alpha 2](https://github.com/kilnlinux/Kiln-Linux/releases/tag/mars-alpha-2)
+is for testing in UEFI virtual machines. The ISO is split in two because GitHub
+limits release files to 2 GiB; the release notes show how to join and verify it.
+
 ## Why Kiln
 
 Arch gives you everything and asks you to assemble it. Kiln does the assembly
@@ -53,21 +59,21 @@ Honest status, updated with every change. Details are in [PROGRESS.md](PROGRESS.
 
 | | Status |
 |---|---|
-| Live ISO (Plasma 6, Wayland) | ✅ Boots offline to Kiln Welcome in QEMU with UEFI and BIOS (December 23 ISO) |
+| Live ISO (Plasma 6, Wayland) | ✅ Boots offline to Kiln Welcome in QEMU with UEFI and BIOS (Mars Alpha 2, January 1 ISO) |
 | `kilnctl` CLI and module planner | ✅ Unit-tested; dry runs checked against a real pacman database |
 | Kiln Hub, Kiln Welcome | ✅ Run on the live ISO |
 | Mars theme: colours, login screen, wallpapers | ✅ Seen on the live ISO |
-| Power profiles (`kilnctl profile`) | 🚧 Tested on a dev machine, not yet on the ISO |
+| Power profiles (`kilnctl profile`) | 🚧 Included in Mars Alpha 2; switching tested only on a dev machine |
 | Graphical installer (Calamares) | ✅ Installs to disk in QEMU (UEFI); reboot, login and `pacman -Syu` work. Not yet on real hardware, BIOS or LUKS |
 | `linux-kiln` performance kernel | 🚧 Optional; needs the Kiln repository |
 | Signed `[kiln]` package repository and update notifications | 🚧 Published; `pacman -Syu` from it works in QEMU. Update notifications not yet verified on an installed system |
-| Btrfs root snapshots | Experimental. Use ext4 for Alpha 1. See [known issues](KNOWN_ISSUES.md). |
+| Btrfs root snapshots | Experimental. Use ext4 for Alpha 2. See [known issues](KNOWN_ISSUES.md). |
 
 Known limitations are listed in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
 ## Upgrade snapshots
 
-Guided Alpha 1 installs use ext4 and have no automatic snapshots. Avoid manual Btrfs installs until the boot and home mount issues are fixed.
+Guided Alpha 2 installs use ext4 and have no automatic snapshots. Avoid manual Btrfs installs until the boot and home mount issues are fixed.
 
 Experimental Btrfs installs take one root snapshot before any pacman transaction that upgrades packages. If snapshot creation fails, pacman stops before changing packages. Run `sudo snapper -c root list` to inspect snapshots. The cleanup timer trims ordinary numbered snapshots to five. Separate subvolumes such as `/home` are excluded. Keep independent backups.
 
