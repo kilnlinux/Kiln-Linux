@@ -1,6 +1,6 @@
-- Use ext4 for Alpha 1. In a UEFI VM with Btrfs, GRUB reported “premature end of file” on both kernels. Direct kernel boot showed missing subvolume entries in /etc/fstab, leaving the user home directory unavailable. Guided installs now use ext4. Avoid Btrfs in manual partitioning.
+- Use ext4 for Alpha 2. In Alpha 1 testing, in a UEFI VM with Btrfs, GRUB reported “premature end of file” on both kernels. Direct kernel boot showed missing subvolume entries in /etc/fstab, leaving the user home directory unavailable. Guided installs now use ext4. Avoid Btrfs in manual partitioning.
 - Publishing swaps the `[kiln]` database by deleting the old file and renaming the new upload; GitHub has no atomic replace. A `pacman -Sy` in that sub-second window fails and works on retry. Unchanged packages are no longer re-uploaded, so package downloads are not interrupted.
 - A package rebuilt without a version or `pkgrel` bump has the same file name but different contents; publishing refuses to replace it. Bump `pkgrel` when rebuilding.
 - The full install is tested only in QEMU with UEFI. BIOS installation, LUKS and real hardware are untested.
 - Disabling a module fails if an app installed later depends on one of its packages, because pacman refuses the removal. Remove that app first, then disable the module.
-- Alpha 1 ISOs and systems installed from them have an incomplete font cache: most text uses Sora, and password dots show as boxes. Run `sudo fc-cache -f` and log in again. Fixed in ISOs built after December 30, 2026 16:07 CST.
+- Alpha 1 ISOs and systems installed from them have an incomplete font cache: most text uses Sora, and password dots show as boxes. Run `sudo fc-cache -f` and log in again. Fixed in Alpha 2.

@@ -12,6 +12,11 @@
 - The December 25 ISO, with Calamares 3.4.3 and `linux-kiln` 7.3.11, reached Kiln Welcome offline under UEFI and BIOS in QEMU. Installation from it is untested.
 - Removed the installer's Desktops page: Plasma only. Needs a rebuilt ISO.
 
+## 2027-01-01
+
+- Released Mars Alpha 2 (January 1 ISO). In QEMU: live boot with UEFI and BIOS; with UEFI, guided ext4 install, GRUB, login, `kilnctl doctor` and `pacman -Syu`.
+- Published linux-kiln 7.3.11.arch1-2, kiln-apps 0.3.0-4 and Calamares 3.4.3-1 to `[kiln]`. An offline Alpha 1 install upgraded from it with `pacman -Syu` and rebooted into the new kernel.
+
 ## Done (2026-12-20)
 - archiso profile: KDE Plasma 6 Wayland (SDDM autologin), Konsole, Dolphin, Kate,
   Firefox, PipeWire, NetworkManager, Mesa/Vulkan. (Hyprland + Quickshell dropped
